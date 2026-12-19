@@ -12,6 +12,30 @@ interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
+    date: '2026-12-19',
+    componentName: 'button',
+    title: 'Solid buttons get one-colour states',
+    summary:
+      'Default and destructive buttons derive hover and pressed states from one base colour. Pressed darkens the top edge. Label contrast never drops below rest (16.6:1 light default, 7.4:1 destructive). Older browsers keep the previous look.',
+    kind: 'changed',
+  },
+  {
+    date: '2026-12-19',
+    componentName: 'pattern-background',
+    title: 'Stripes, danger stripes and fade masks',
+    summary:
+      'New bg-pattern-stripes and bg-pattern-danger, plus masks that fade any pattern at the edges, toward the bottom, toward the right, or in a radial spotlight. See the hero grid and danger-zone card demos.',
+    kind: 'added',
+  },
+  {
+    date: '2026-12-19',
+    componentName: 'card',
+    title: 'Stronger edges when more contrast is requested',
+    summary:
+      'With the OS high-contrast setting on, card, field and divider edges reach at least 4.2:1 and muted text gets stronger. The default look is unchanged.',
+    kind: 'changed',
+  },
+  {
     date: '2026-09-08',
     componentName: 'avatar',
     title: 'Clearer initials and accessible navigation',

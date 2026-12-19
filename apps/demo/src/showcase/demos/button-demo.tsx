@@ -28,6 +28,34 @@ export default function ButtonDemo() {
       </DemoSection>
 
       <DemoSection
+        title="One-colour states"
+        code={`{/* No extra props: default and destructive derive every shade from one
+   base token (--primary / --destructive-aa) with relative colour syntax.
+   Hover and pressed move the base away from the label colour, so text
+   contrast only rises. Pressed flips the bottom-half shade to the top and
+   moves the dark edge line to the top. Browsers without relative colour
+   (pre-Sep 2024) keep the previous flat look. */}
+<Button>Save changes</Button>
+<Button variant="destructive">Delete project</Button>`}
+      >
+        <div className="space-y-3">
+          <p className="text-sm text-muted-foreground">
+            Hover and press these. Every shade, the 1px top highlight, the half-pixel bottom edge and the pressed state
+            come from one base colour per variant. Label contrast in every state: default ≥ 11.9:1, destructive ≥ 6.4:1,
+            light and dark.
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button>Save changes</Button>
+            <Button variant="destructive">Delete project</Button>
+            <Button size="sm">Small</Button>
+            <Button variant="destructive" size="sm">
+              Remove
+            </Button>
+          </div>
+        </div>
+      </DemoSection>
+
+      <DemoSection
         title="Ghost hover"
         code={`{/* Ghost buttons no longer paint a background box on hover.
    Instead the content lights up to the brand color, the button
@@ -226,6 +254,11 @@ export default function ButtonDemo() {
             supplies it. Use <code>aria-label</code> or <code>aria-labelledby</code> for a more specific name. Custom
             icons without a tooltip or preset still need an explicit label. With <code>asChild</code>, label the child
             element.
+          </li>
+          <li>
+            <strong>Solid states never lower label contrast.</strong> Hover and pressed on default and destructive shift
+            the base colour away from the label colour (measured: default 15.2 → 16.6:1 light, ≥ 11.9:1 dark;
+            destructive 6.4 → 7.4:1 both themes).
           </li>
           <li>
             <strong>loading</strong> and <strong>disabled</strong> both set the native{' '}

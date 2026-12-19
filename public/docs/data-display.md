@@ -187,6 +187,8 @@ import {
 </Card>
 ```
 
+Border: the frame uses the `--card-border` token (`border-card-border`). Default values are `stone-300` light (≈ 1.45:1 vs the page, a soft decorative edge) and `stone-500` dark (≈ 3.3:1). When the OS asks for more contrast (`@media (prefers-contrast: more)`), it moves to `stone-500` light (4.54:1 vs page) and `stone-400` dark (6.1:1 vs page). Override `--card-border` rather than adding a `border-*` class.
+
 `CardTitle` accepts a `size` prop to scale the title text. Defaults to `sm` (16px, the SaaS-default product card title) — hero / single-card surfaces should opt in with `size="lg"`.
 
 ```tsx

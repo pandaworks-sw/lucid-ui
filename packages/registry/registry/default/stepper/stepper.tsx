@@ -30,7 +30,7 @@ const trackFillTransition =
 function HorizontalTrackSegment({ filled }: { filled: boolean }) {
   return (
     <div className="relative mt-3.5 h-0.5 min-w-0 flex-1" aria-hidden>
-      <div className="pointer-events-none absolute inset-0 rounded-full bg-border" />
+      <div className="pointer-events-none absolute inset-0 rounded-full bg-track" />
       <div
         className={cn(
           'pointer-events-none absolute inset-y-0 left-0 w-full origin-left rounded-full bg-emerald-600 dark:bg-emerald-500',
@@ -45,7 +45,7 @@ function HorizontalTrackSegment({ filled }: { filled: boolean }) {
 function VerticalTrackSegment({ filled }: { filled: boolean }) {
   return (
     <div className="relative mt-1 flex w-0.5 min-h-10 flex-1 shrink-0" aria-hidden>
-      <div className="pointer-events-none absolute inset-0 rounded-full bg-border" />
+      <div className="pointer-events-none absolute inset-0 rounded-full bg-track" />
       <div
         className={cn(
           'pointer-events-none absolute inset-x-0 top-0 h-full w-full origin-top rounded-full bg-emerald-600 dark:bg-emerald-500',

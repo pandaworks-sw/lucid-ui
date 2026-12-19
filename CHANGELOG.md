@@ -4,6 +4,20 @@ All notable changes to this repository are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-19
+
+### Changed
+
+- Button: `default` and `destructive` derive rest, hover and pressed from one base token with CSS relative colour (`oklch(from var(--x) …)`). Rest adds a darker bottom half, a 1px top highlight and a half-pixel bottom edge; hover moves the fill away from the label colour; pressed darkens the top and moves the edge to the top. Behind `@supports`; older browsers keep the previous look. Label contrast: default 15.2 → 16.6:1 light, 11.9:1 dark in every state; destructive 6.4 → 7.4:1. `outline`, `secondary`, `ghost` and `link` are unchanged.
+- Card: the border now comes from a `--card-border` token. Default values are unchanged (`stone-300` light, `stone-500` dark).
+- High contrast: under `@media (prefers-contrast: more)`, `--border`, `--input`, `--card-border` and `--sidebar-border` move to `stone-500` light (4.54:1 vs page, 5.46:1 vs card, 4.89:1 vs input surface) and `stone-400` dark (6.1:1 vs page, 4.24:1 vs card, 5.37:1 vs input surface). `--muted-foreground` moves to `stone-700` light (12.64:1 on card) and `stone-200` dark (9.39:1 on card). The default light card edge (1.45:1) stays a decorative gap.
+- MeterRow, Slider, Stepper: tracks use a new `--track` token (same default value as `--border`) that does not darken under `prefers-contrast: more`, so fills keep their contrast against the track (default fill 11.91:1 light / 7.29:1 dark; it would otherwise drop to 2.94 / 2.48).
+
+### Added
+
+- Pattern utilities: `bg-pattern-stripes`, `bg-pattern-danger`, and the masks `bg-pattern-fade-edges`, `bg-pattern-fade-bottom`, `bg-pattern-fade-right` and `bg-pattern-spotlight`, in light and dark. Decorative only. Measured text contrast over danger stripes: muted 7.3:1 light / 5.98:1 dark, foreground 13.36:1 / 8.69:1; muted text over neutral stripes 6.47:1 / 8.68:1. New `public/docs/patterns.md`.
+- Demos: button one-colour states, pattern masks, a hero grid faded at the edges, and a settings danger-zone card.
+
 ## 2026-09-08
 
 ### Fixed

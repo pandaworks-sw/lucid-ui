@@ -122,6 +122,54 @@ async function run() {
       await page.goto(`${BASE_URL}/#/table`);
       await page.getByRole('cell', { name: 'EMP-001', exact: true }).first().waitFor();
     });
+    await check(`${theme}: prefers-contrast more raises card and field edges`, async () => {
+      await page.goto(`${BASE_URL}/#/card`);
+      await page.getByText('Employee Overview', { exact: true }).first().waitFor();
+      const edges = () =>
+        page.evaluate(() => {
+          const luminance = (color) => {
+            const [r, g, b] = color
+              .match(/[\d.]+/g)
+              .slice(0, 3)
+              .map((value) => Number(value) / 255);
+            const linear = [r, g, b].map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+            return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+          };
+          const ratio = (a, b) => {
+            const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+            return (high + 0.05) / (low + 0.05);
+          };
+          const card = document.querySelector('[data-slot="card-header"]').parentElement;
+          const cardStyle = getComputedStyle(card);
+          // A fresh probe per token: reusing one would read a mid-transition colour.
+          const token = (name) => {
+            const probe = document.createElement('div');
+            probe.style.color = `var(${name})`;
+            document.body.append(probe);
+            const value = getComputedStyle(probe).color;
+            probe.remove();
+            return value;
+          };
+          const page = token('--background');
+          const input = token('--input');
+          const muted = token('--muted-foreground');
+          return {
+            cardEdgeVsPage: ratio(cardStyle.borderTopColor, page),
+            cardEdgeVsCard: ratio(cardStyle.borderTopColor, cardStyle.backgroundColor),
+            inputVsCard: ratio(input, cardStyle.backgroundColor),
+            mutedOnCard: ratio(muted, cardStyle.backgroundColor),
+          };
+        });
+      const normal = await edges();
+      await page.emulateMedia({ contrast: 'more' });
+      const more = await edges();
+      await page.screenshot({ path: path.join(OUT_DIR, `card-${theme}-contrast-more.png`) });
+      await page.emulateMedia({ contrast: 'no-preference' });
+      assert(more.cardEdgeVsPage >= 3, `card edge vs page ${more.cardEdgeVsPage}`);
+      assert(more.cardEdgeVsCard >= 3, `card edge vs card ${more.cardEdgeVsCard}`);
+      assert(more.inputVsCard >= 3, `input edge vs card ${more.inputVsCard}`);
+      assert(more.mutedOnCard > normal.mutedOnCard, 'muted text did not strengthen');
+    });
     await check(`${theme}: popover opens and closes`, async () => {
       await page.goto(`${BASE_URL}/#/popover`);
       await page.getByRole('button', { name: 'Open Popover', exact: true }).click();

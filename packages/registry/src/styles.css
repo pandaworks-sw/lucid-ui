@@ -15,6 +15,15 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* `relative-color:` applies a class only where CSS relative colour syntax
+   (`oklch(from var(--x) l c h)`, Baseline Sep 2024) is supported. Older
+   browsers skip these classes and keep the plain fallback classes beside them. */
+@custom-variant relative-color {
+  @supports (color: oklch(from red calc(l - 0.1) c h)) {
+    @slot;
+  }
+}
+
 @layer base {
   *,
   ::after,
@@ -174,6 +183,12 @@
     --border: var(--stone-200);
     --input: var(--stone-200);
     --input-bg: var(--stone-100);
+    /* Card/panel edge. Light keeps a soft decorative edge (stone-300 vs the
+       stone-150 page ≈ 1.45:1); it closes to ≥3:1 under prefers-contrast: more. */
+    --card-border: var(--stone-300);
+    /* Meter / slider / stepper track. Same value as --border, but it does NOT
+       darken under prefers-contrast: more, so a fill keeps ≥3:1 against it. */
+    --track: var(--stone-200);
     --ring: var(--panda-600);
     --chart-1: var(--panda-400);
     --chart-2: var(--panda-600);
@@ -222,6 +237,8 @@
     --border: var(--stone-600);
     --input: var(--stone-600);
     --input-bg: var(--stone-800);
+    --card-border: var(--stone-500);
+    --track: var(--stone-600);
     --ring: var(--panda-400);
     --chart-1: var(--panda-300);
     --chart-2: var(--panda-500);
@@ -251,6 +268,29 @@
     --destructive-aa: #a8392a;
   }
 
+  /* High-contrast preference (WCAG SC 1.4.11 / 1.4.3 headroom). Users who ask
+     the OS for more contrast get ≥3:1 edges on cards, borders and inputs and a
+     stronger supporting-text colour. The default themes are unchanged.
+     --track is deliberately left alone: a darker track would cut fill-vs-track
+     contrast on meters and sliders below 3:1. */
+  @media (prefers-contrast: more) {
+    :root {
+      --border: var(--stone-500);
+      --input: var(--stone-500);
+      --card-border: var(--stone-500);
+      --sidebar-border: var(--stone-500);
+      --muted-foreground: var(--stone-700);
+    }
+
+    .dark {
+      --border: var(--stone-400);
+      --input: var(--stone-400);
+      --card-border: var(--stone-400);
+      --sidebar-border: var(--stone-400);
+      --muted-foreground: var(--stone-200);
+    }
+  }
+
   @theme inline {
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -274,6 +314,8 @@
     --color-border: var(--border);
     --color-input: var(--input);
     --color-input-bg: var(--input-bg);
+    --color-card-border: var(--card-border);
+    --color-track: var(--track);
     --color-ring: var(--ring);
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);
@@ -446,6 +488,31 @@
   font-feature-settings: "calt" 0;
 }
 
+/* ─── One-colour button tone ─── */
+
+/* Every shade of a solid Button is derived from ONE base colour (`--btn-base`)
+   with relative colour syntax. Hover and pressed move the base AWAY from the
+   text colour (darker for a dark base, lighter for a light base), so label
+   contrast only goes up from the resting value. The `clamp((l - 0.6) * 10)`
+   term picks that direction from the base lightness.
+   These values are only read by `relative-color:` classes, so a browser
+   without relative colour never sees them and keeps the fallback classes. */
+@utility btn-tone {
+  --btn-away: clamp(-1, (l - 0.6) * 10, 1);
+  --btn-hover: oklch(from var(--btn-base) calc(l + var(--btn-away) * 0.035) c h);
+  --btn-active: oklch(from var(--btn-base) calc(l + var(--btn-away) * 0.06) c h);
+  --btn-shade: oklch(from var(--btn-base) calc(l - 0.035) c h);
+  --btn-highlight: oklch(from var(--btn-base) calc(l + 0.14) c h / 0.45);
+  --btn-edge: oklch(from var(--btn-base) calc(l - 0.16) c h / 0.9);
+  /* Bottom half gets slightly darker; pressed flips it so the top darkens. */
+  --btn-gradient: linear-gradient(to bottom, transparent 50%, var(--btn-shade));
+  --btn-gradient-pressed: linear-gradient(to top, transparent 50%, var(--btn-shade));
+  /* Rest: 1px light line on top, half-pixel dark line at the bottom, soft drop.
+     Pressed: highlight gone, dark line moves to the top, no drop shadow. */
+  --btn-shadow: inset 0 1px 0 0 var(--btn-highlight), inset 0 -0.5px 0 0 var(--btn-edge), 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --btn-shadow-pressed: inset 0 0.5px 0 0 var(--btn-edge);
+}
+
 /* ─── Pattern Background Utilities ─── */
 
 @utility bg-pattern-dots {
@@ -504,6 +571,65 @@
 .dark .bg-pattern-noise::before {
   opacity: 0.3;
   mix-blend-mode: soft-light;
+}
+
+/* ─── Stripes ─── */
+
+/* Thin neutral diagonal lines — same weight as dots/grid. */
+@utility bg-pattern-stripes {
+  --_stripe-color: oklch(0.3 0 0 / 0.07);
+  background-image: repeating-linear-gradient(-45deg, var(--_stripe-color) 0 1px, transparent 1px 9px);
+}
+
+.dark .bg-pattern-stripes {
+  --_stripe-color: oklch(1 0 0 / 0.07);
+}
+
+/* Danger-zone stripes from the destructive token at low alpha. Decorative
+   only: put them on an aria-hidden layer and keep text on top at 4.5:1. */
+@utility bg-pattern-danger {
+  --_danger-stripe: color-mix(in oklab, var(--destructive) 14%, transparent);
+  background-image: repeating-linear-gradient(-45deg, var(--_danger-stripe) 0 6px, transparent 6px 14px);
+}
+
+.dark .bg-pattern-danger {
+  --_danger-stripe: color-mix(in oklab, var(--destructive) 22%, transparent);
+}
+
+/* ─── Pattern masks ─── */
+
+/* Fade any bg-pattern-* out with a CSS mask. A mask hides EVERYTHING the
+   element paints, children included, so put the pattern + mask on a
+   decorative layer behind the content:
+     <div aria-hidden className="pointer-events-none absolute inset-0 bg-pattern-grid bg-pattern-fade-edges" />
+   `-webkit-mask-*` covers Safari < 15.4. */
+@utility bg-pattern-fade-edges {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 18%, #000 82%, transparent),
+    linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 18%, #000 82%, transparent),
+    linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+  mask-composite: intersect;
+}
+
+@utility bg-pattern-fade-bottom {
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
+  mask-image: linear-gradient(to bottom, #000, transparent);
+}
+
+/* Strongest at the left edge, gone by the right edge — e.g. danger stripes
+   that fade out before they reach the action on the right. */
+@utility bg-pattern-fade-right {
+  -webkit-mask-image: linear-gradient(to right, #000, transparent 85%);
+  mask-image: linear-gradient(to right, #000, transparent 85%);
+}
+
+/* Radial spotlight. Move it with --pattern-spotlight-at (default `center`). */
+@utility bg-pattern-spotlight {
+  -webkit-mask-image: radial-gradient(ellipse at var(--pattern-spotlight-at, center), #000, transparent 70%);
+  mask-image: radial-gradient(ellipse at var(--pattern-spotlight-at, center), #000, transparent 70%);
 }
 
 /* ─── Aurora Pattern ─── */

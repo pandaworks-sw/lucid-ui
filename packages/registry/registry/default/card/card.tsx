@@ -28,7 +28,7 @@ const Card = forwardRef<HTMLDivElement, CardProps>(({ className, color, ...props
   <div
     ref={ref}
     className={cn(
-      'rounded-lg border border-stone-300 bg-card text-card-foreground shadow-xs transition-shadow duration-200 hover:shadow-sm dark:border-stone-500',
+      'rounded-lg border border-card-border bg-card text-card-foreground shadow-xs transition-shadow duration-200 hover:shadow-sm',
       color && colorGradients[color],
       className
     )}

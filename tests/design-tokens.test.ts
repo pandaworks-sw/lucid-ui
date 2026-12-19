@@ -7,8 +7,17 @@ const dark = css.match(/\.dark\s*\{\s*color-scheme: dark;([\s\S]*?)\n {2}\}/)?.[
 const declarations = (block: string) =>
   Object.fromEntries([...block.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((match) => [match[1], match[2].trim()]));
 
-function palette(theme: 'light' | 'dark') {
-  const tokens = { ...declarations(root), ...(theme === 'dark' ? declarations(dark) : {}) };
+const moreContrast = css.match(/@media \(prefers-contrast: more\)\s*\{([\s\S]*?)\n {2}\}/)?.[1] ?? '';
+const moreRoot = moreContrast.match(/:root\s*\{([^}]*)\}/)?.[1] ?? '';
+const moreDark = moreContrast.match(/\.dark\s*\{([^}]*)\}/)?.[1] ?? '';
+
+function palette(theme: 'light' | 'dark', contrastMore = false) {
+  const tokens = {
+    ...declarations(root),
+    ...(theme === 'dark' ? declarations(dark) : {}),
+    ...(contrastMore ? declarations(moreRoot) : {}),
+    ...(contrastMore && theme === 'dark' ? declarations(moreDark) : {}),
+  };
   function resolve(token: string): string {
     const value = tokens[token];
     if (!value) throw new Error(`Missing token: ${token}`);
@@ -44,6 +53,31 @@ for (const theme of ['light', 'dark'] as const) {
       });
       it(`keeps the keyboard focus ring visible on ${surface}`, () => {
         expect(contrast(color('--ring'), color(surface))).toBeGreaterThanOrEqual(3);
+      });
+    }
+  });
+
+  describe(`${theme} prefers-contrast: more`, () => {
+    const color = palette(theme, true);
+    it('defines overrides for this theme', () => {
+      expect(theme === 'dark' ? moreDark : moreRoot).toContain('--card-border');
+    });
+    it('keeps meter and slider fills at 3:1 against their track', () => {
+      expect(contrast(color('--primary'), color('--track'))).toBeGreaterThanOrEqual(3);
+      expect(color('--track')).toBe(palette(theme)('--track'));
+    });
+    for (const surface of ['--card', '--background', '--input-bg']) {
+      for (const edge of ['--border', '--input', '--card-border', '--sidebar-border']) {
+        it(`raises ${edge} to 3:1 against ${surface}`, () => {
+          expect(contrast(color(edge), color(surface))).toBeGreaterThanOrEqual(3);
+        });
+      }
+      it(`strengthens supporting text on ${surface}`, () => {
+        const normal = palette(theme);
+        expect(contrast(color('--muted-foreground'), color(surface))).toBeGreaterThan(
+          contrast(normal('--muted-foreground'), normal(surface))
+        );
+        expect(contrast(color('--muted-foreground'), color(surface))).toBeGreaterThanOrEqual(7);
       });
     }
   });
