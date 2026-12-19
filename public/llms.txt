@@ -357,7 +357,7 @@ Each entry contains:
 
 ---
 
-### 2026-12-19
+### 2026-12-20
 
 - component: input, textarea, select, tag-input, date-picker, date-range-picker, select-picker, calendar, attachment-input, rich-text-editor
   change: fixed

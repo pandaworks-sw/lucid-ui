@@ -12,7 +12,7 @@ interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
-    date: '2026-12-19',
+    date: '2026-12-20',
     componentName: 'input',
     title: 'Text-field borders reach 3:1 on every surface',
     summary:
@@ -20,7 +20,7 @@ const ENTRIES: WhatsNewEntry[] = [
     kind: 'fixed',
   },
   {
-    date: '2026-12-19',
+    date: '2026-12-20',
     componentName: 'toggle',
     title: 'Toggle on state is clearly different from off',
     summary:
@@ -28,7 +28,7 @@ const ENTRIES: WhatsNewEntry[] = [
     kind: 'fixed',
   },
   {
-    date: '2026-12-19',
+    date: '2026-12-20',
     componentName: 'split-button',
     title: 'SplitButton matches Button tone and AA red',
     summary:
@@ -36,7 +36,7 @@ const ENTRIES: WhatsNewEntry[] = [
     kind: 'fixed',
   },
   {
-    date: '2026-12-19',
+    date: '2026-12-20',
     componentName: 'select',
     title: 'Select menu height and menu origins apply again',
     summary:
@@ -44,7 +44,7 @@ const ENTRIES: WhatsNewEntry[] = [
     kind: 'fixed',
   },
   {
-    date: '2026-12-19',
+    date: '2026-12-20',
     componentName: 'tag-input',
     title: 'Tag chips stand out from the input',
     summary:
@@ -52,7 +52,7 @@ const ENTRIES: WhatsNewEntry[] = [
     kind: 'fixed',
   },
   {
-    date: '2026-12-19',
+    date: '2026-12-20',
     componentName: 'app-shell',
     title: 'No dead strip at the ends of a sidebar sub-list',
     summary:
