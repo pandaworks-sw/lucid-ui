@@ -66,7 +66,7 @@ function SelectableCard(props: SelectableCardProps) {
         <div className="min-w-0 flex-1">{children}</div>
         <div
           className={cn(
-            'relative shrink-0 rounded-full border-2 border-input transition-colors group-data-[state=checked]:border-primary',
+            'relative shrink-0 rounded-full border-2 border-control-edge transition-colors group-data-[state=checked]:border-primary',
             sizes.outer
           )}
         >
@@ -95,7 +95,7 @@ function SelectableCard(props: SelectableCardProps) {
       <div className="min-w-0 flex-1">{children}</div>
       <div
         className={cn(
-          'relative shrink-0 rounded-[4px] border-2 border-input transition-colors group-data-[state=checked]:border-primary group-data-[state=checked]:bg-primary',
+          'relative shrink-0 rounded-[4px] border-2 border-control-edge transition-colors group-data-[state=checked]:border-primary group-data-[state=checked]:bg-primary',
           sizes.outer
         )}
       >

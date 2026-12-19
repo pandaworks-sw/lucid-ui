@@ -74,6 +74,34 @@ import { Label } from "@/components/ui/label"
           </div>
         </RadioGroup>
       </DemoSection>
+
+      <DemoSection
+        title="Unchecked edge on every surface"
+        code={`// No props needed — the unchecked ring reads at >= 3:1 on any surface.
+<div className="bg-card">
+  <RadioGroup><RadioGroupItem value="a" id="r1" /></RadioGroup>
+</div>`}
+      >
+        <p className="mb-4 text-sm text-muted-foreground">
+          Unchecked edges use the <code className="text-xs">--control-edge</code> token (stone-500 light / stone-400
+          dark), which clears the 3:1 non-text contrast minimum on cards, the page background and input surfaces in both
+          themes.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[
+            ['bg-card', 'Card'],
+            ['bg-background', 'Page'],
+            ['bg-input-bg', 'Input surface'],
+          ].map(([surface, label]) => (
+            <div key={surface} className={`flex items-center gap-3 rounded-lg border p-4 ${surface}`}>
+              <RadioGroup>
+                <RadioGroupItem value="a" id={`edge-${surface}`} />
+              </RadioGroup>
+              <Label htmlFor={`edge-${surface}`}>{label}</Label>
+            </div>
+          ))}
+        </div>
+      </DemoSection>
     </div>
   );
 }

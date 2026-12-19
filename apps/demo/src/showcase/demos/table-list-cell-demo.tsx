@@ -74,13 +74,11 @@ export default function TableListCellDemo() {
                   meta={
                     <>
                       {t.sla === 'Breached' ? (
-                        <Badge variant="destructive" size="xs">
-                          <AlertTriangle className="size-3" />
+                        <Badge variant="destructive" size="xs" icon={AlertTriangle}>
                           SLA breached
                         </Badge>
                       ) : (
-                        <Badge variant="warning" size="xs">
-                          <Clock className="size-3" />
+                        <Badge variant="warning" size="xs" icon={Clock}>
                           SLA {t.sla}
                         </Badge>
                       )}

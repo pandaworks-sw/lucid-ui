@@ -189,6 +189,11 @@
     /* Meter / slider / stepper track. Same value as --border, but it does NOT
        darken under prefers-contrast: more, so a fill keeps ≥3:1 against it. */
     --track: var(--stone-200);
+    /* Edge of unchecked boolean controls (Checkbox, RadioGroup, Switch track,
+       SelectableCard indicator). WCAG 1.4.11 needs >= 3:1 against the surface
+       next to the control: stone-500 is 5.46:1 on the white card, 4.54:1 on the
+       stone-150 page, 4.89:1 on input-bg. Text-field borders keep `--input`. */
+    --control-edge: var(--stone-500);
     --ring: var(--panda-600);
     --chart-1: var(--panda-400);
     --chart-2: var(--panda-600);
@@ -239,6 +244,9 @@
     --input-bg: var(--stone-800);
     --card-border: var(--stone-500);
     --track: var(--stone-600);
+    /* stone-400: 4.24:1 on the stone-700 card, 5.37:1 on stone-800, 6.10:1 on
+       the stone-900 page. */
+    --control-edge: var(--stone-400);
     --ring: var(--panda-400);
     --chart-1: var(--panda-300);
     --chart-2: var(--panda-500);
@@ -316,6 +324,7 @@
     --color-input-bg: var(--input-bg);
     --color-card-border: var(--card-border);
     --color-track: var(--track);
+    --color-control-edge: var(--control-edge);
     --color-ring: var(--ring);
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);
@@ -409,6 +418,12 @@
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
     --radius-xl: calc(var(--radius) + 4px);
+    /* Menu surfaces (DropdownMenu, Select, Command, menu-like popovers) keep
+       their items at radius-sm and wrap them in a 1px border + 0.25rem padding.
+       Concentric corners: container radius = item radius + padding + border,
+       i.e. (--radius - 4px) + 0.25rem + 1px. Written against --radius (always
+       emitted on :root) so it does not depend on the inlined radius-sm. */
+    --radius-menu: calc(var(--radius) - 4px + 0.25rem + 1px);
 
     /* Animation tokens — `Accordion` (Radix) reads `--radix-accordion-content-height`
        at runtime; the keyframes below close the loop. Without these, AccordionContent

@@ -16,6 +16,10 @@ export default function StatCardDemo() {
   deltaTone="up"
 />`}
       >
+        <p className="mb-4 text-sm text-muted-foreground">
+          The delta badge renders its trend arrow through the Badge <code className="text-xs">icon</code> prop, so the
+          arrow sits concentric in the pill end (5px inset for a 14px icon in a 24px badge).
+        </p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
             icon={FolderKanban}

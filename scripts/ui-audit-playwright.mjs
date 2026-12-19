@@ -170,6 +170,105 @@ async function run() {
       assert(more.inputVsCard >= 3, `input edge vs card ${more.inputVsCard}`);
       assert(more.mutedOnCard > normal.mutedOnCard, 'muted text did not strengthen');
     });
+    // Control edges (--control-edge) and the contrast-more tokens (--input, --border)
+    // act on the same controls: re-measure them together in both contrast modes.
+    const measureControls = () =>
+      page.evaluate(() => {
+        const rgba = (color) => {
+          const [r, g, b, a = 1] = color.match(/[\d.]+/g).map(Number);
+          return { r, g, b, a };
+        };
+        // Solid colour of the nearest ancestor with an opaque background.
+        const surfaceOf = (element) => {
+          for (let node = element.parentElement; node; node = node.parentElement) {
+            const bg = rgba(getComputedStyle(node).backgroundColor);
+            if (bg.a === 1) return bg;
+          }
+          return rgba(getComputedStyle(document.documentElement).backgroundColor);
+        };
+        const over = (top, bottom) => ({
+          r: top.r * top.a + bottom.r * (1 - top.a),
+          g: top.g * top.a + bottom.g * (1 - top.a),
+          b: top.b * top.a + bottom.b * (1 - top.a),
+          a: 1,
+        });
+        const luminance = ({ r, g, b }) => {
+          const linear = [r, g, b].map((v) => {
+            const c = v / 255;
+            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          });
+          return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+        };
+        const ratio = (a, b) => {
+          const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+          return (high + 0.05) / (low + 0.05);
+        };
+        const switches = [...document.querySelectorAll('[data-slot="switch"][data-state="unchecked"]:not(:disabled)')];
+        const checkboxes = [
+          ...document.querySelectorAll('[data-slot="checkbox"][data-state="unchecked"]:not(:disabled)'),
+        ];
+        return {
+          switches: switches.map((element) => {
+            const style = getComputedStyle(element);
+            const surface = surfaceOf(element);
+            const track = over(rgba(style.backgroundColor), surface);
+            const thumb = over(
+              rgba(getComputedStyle(element.querySelector('[data-slot="switch-thumb"]')).backgroundColor),
+              track
+            );
+            return {
+              edgeVsSurface: ratio(rgba(style.borderTopColor), surface),
+              thumbVsTrack: ratio(thumb, track),
+            };
+          }),
+          checkboxes: checkboxes.map((element) =>
+            ratio(rgba(getComputedStyle(element).borderTopColor), surfaceOf(element))
+          ),
+        };
+      });
+    for (const contrast of ['no-preference', 'more']) {
+      await check(`${theme} contrast ${contrast}: switch and checkbox edges`, async () => {
+        await page.emulateMedia({ contrast });
+        await page.goto(`${BASE_URL}/#/switch`);
+        await page.locator('[data-slot="switch"]').first().waitFor();
+        const switchPage = await measureControls();
+        await page.goto(`${BASE_URL}/#/checkbox`);
+        await page.locator('[data-slot="checkbox"]').first().waitFor();
+        const checkboxPage = await measureControls();
+        await page.emulateMedia({ contrast: 'no-preference' });
+        assert(switchPage.switches.length > 0 && checkboxPage.checkboxes.length > 0, 'no unchecked controls found');
+        for (const [index, item] of switchPage.switches.entries()) {
+          assert(item.edgeVsSurface >= 3, `switch ${index} edge vs surface ${item.edgeVsSurface.toFixed(2)}`);
+          // The default light thumb sits on a pale track and relies on the edge; contrast-more must not regress.
+          if (contrast === 'more') {
+            assert(item.thumbVsTrack >= 3, `switch ${index} thumb vs track ${item.thumbVsTrack.toFixed(2)}`);
+          }
+        }
+        for (const [index, value] of checkboxPage.checkboxes.entries()) {
+          assert(value >= 3, `checkbox ${index} edge vs surface ${value.toFixed(2)}`);
+        }
+      });
+    }
+    await check(`${theme}: menu corners and button tone on one page`, async () => {
+      await page.goto(`${BASE_URL}/pure-showcase#/dashboard`);
+      const create = page.getByRole('button', { name: 'New project', exact: true });
+      await create.waitFor();
+      assert(
+        await create.evaluate((element) => getComputedStyle(element).backgroundImage.includes('gradient')),
+        'solid button is missing its derived tone'
+      );
+      await page.getByRole('button', { name: /Ahmad Razif/ }).click();
+      const menu = page.getByRole('menu');
+      await menu.waitFor();
+      assert.equal(
+        await menu.evaluate((element) => getComputedStyle(element).borderTopLeftRadius),
+        '13px',
+        'menu container must use the concentric menu radius'
+      );
+      await page.screenshot({ path: path.join(OUT_DIR, `menu-button-${theme}.png`) });
+      await page.keyboard.press('Escape');
+      await menu.waitFor({ state: 'hidden' });
+    });
     await check(`${theme}: popover opens and closes`, async () => {
       await page.goto(`${BASE_URL}/#/popover`);
       await page.getByRole('button', { name: 'Open Popover', exact: true }).click();
@@ -183,6 +282,52 @@ async function run() {
       await page.getByRole('menu').waitFor();
       await page.keyboard.press('Escape');
       await page.getByRole('menu').waitFor({ state: 'hidden' });
+    });
+    // Pointer in the gap between two sidebar items must hover and activate the lower item.
+    async function sidebarGap(selector, upper, lower) {
+      const items = page.locator(selector);
+      await items.nth(lower).scrollIntoViewIfNeeded();
+      const [a, b] = await Promise.all([items.nth(upper).boundingBox(), items.nth(lower).boundingBox()]);
+      const x = b.x + b.width / 2;
+      const y = (a.y + a.height + b.y) / 2;
+      assert(b.y - (a.y + a.height) > 0, `${selector}: expected a gap between items ${upper} and ${lower}`);
+      await page.mouse.move(x, y);
+      const hit = await page.evaluate(
+        ([px, py, sel]) => {
+          const element = document.elementFromPoint(px, py)?.closest(sel);
+          return element && { text: element.textContent.trim(), bg: getComputedStyle(element).backgroundColor };
+        },
+        [x, y, selector]
+      );
+      const expected = (await items.nth(lower).textContent()).trim();
+      assert.equal(hit?.text, expected, `${selector}: gap is not part of "${expected}"`);
+      // Hover colours animate in (transition-colors), so poll until the fill settles.
+      const hovered = await page
+        .waitForFunction(
+          ([px, py, sel]) => {
+            const element = document.elementFromPoint(px, py)?.closest(sel);
+            return element && getComputedStyle(element).backgroundColor !== 'rgba(0, 0, 0, 0)';
+          },
+          [x, y, selector],
+          { timeout: 2000 }
+        )
+        .then(
+          () => true,
+          () => false
+        );
+      assert(hovered, `${selector}: no hover state in the gap (${hit.bg})`);
+      await page.mouse.click(x, y);
+      await page.waitForFunction(
+        ([sel, index]) => document.querySelectorAll(sel)[index]?.getAttribute('data-active') === 'true',
+        [selector, lower]
+      );
+    }
+    await check(`${theme}: sidebar gap hover and click`, async () => {
+      await page.goto(`${BASE_URL}/pure-showcase#/dashboard`);
+      await sidebarGap('[data-sidebar="menu"] > li > [data-sidebar="menu-button"]', 2, 3);
+      await page.goto(`${BASE_URL}/#/app-shell`);
+      await page.getByRole('heading', { name: 'Gap-free menu hit area' }).waitFor();
+      await sidebarGap('[data-sidebar="menu-sub-button"]', 0, 1);
     });
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 1000 });

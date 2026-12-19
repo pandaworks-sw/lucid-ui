@@ -97,8 +97,7 @@ function MultiStatCardCell({
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         {hint && <span>{hint}</span>}
         {delta && (
-          <Badge variant={DELTA_VARIANT[deltaTone]}>
-            <DeltaIcon className="size-3" />
+          <Badge variant={DELTA_VARIANT[deltaTone]} icon={DeltaIcon}>
             {delta}
           </Badge>
         )}

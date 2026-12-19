@@ -36,6 +36,119 @@ const ENTRIES: WhatsNewEntry[] = [
     kind: 'changed',
   },
   {
+    date: '2026-12-19',
+    componentName: 'checkbox',
+    title: 'Unchecked checkbox edge is visible on every surface',
+    summary:
+      'The unchecked edge uses the new control-edge token: 4.54–5.46:1 in light and 4.24–6.10:1 in dark against card, page and input backgrounds (was 1.12–2.08:1).',
+    kind: 'fixed',
+  },
+  {
+    date: '2026-12-19',
+    componentName: 'radio-group',
+    title: 'Unchecked radio edge is visible on every surface',
+    summary:
+      'Radio outlines use the control-edge token and clear 3:1 against card, page and input backgrounds in both themes.',
+    kind: 'fixed',
+  },
+  {
+    date: '2026-12-19',
+    componentName: 'switch',
+    title: 'Unchecked switch track has a visible edge',
+    summary:
+      'The unchecked track border uses the control-edge token, so the off state stays visible on card, page and input backgrounds.',
+    kind: 'fixed',
+  },
+  {
+    date: '2026-12-19',
+    componentName: 'selectable-card',
+    title: 'Stronger unselected indicator edge',
+    summary: 'The radio and checkbox indicators inside SelectableCard use the control-edge token when unselected.',
+    kind: 'fixed',
+  },
+  {
+    date: '2026-12-19',
+    componentName: 'dropdown-menu',
+    title: 'Concentric menu corners',
+    summary:
+      'Menu and submenu containers use a 13px radius (8px item + 4px padding + 1px border), so item corners sit parallel to the container.',
+    kind: 'changed',
+  },
+  {
+    date: '2026-12-19',
+    componentName: 'select',
+    title: 'Concentric select corners',
+    summary: 'Select content uses the shared 13px menu radius so highlighted items nest cleanly inside the panel.',
+    kind: 'changed',
+  },
+  {
+    date: '2026-12-19',
+    componentName: 'command',
+    title: 'Command draws its own menu frame',
+    summary:
+      'Command now ships its border, background, shadow and 13px menu radius. Inside a Popover the frame is dropped and the Popover takes the menu radius.',
+    kind: 'changed',
+  },
+  {
+    date: '2026-12-19',
+    componentName: 'popover',
+    title: 'Popover adapts to menu content',
+    summary: 'PopoverContent that wraps a Command switches to the 13px menu radius automatically.',
+    kind: 'changed',
+  },
+  {
+    date: '2026-12-19',
+    componentName: 'split-button',
+    title: 'Concentric split-button menu',
+    summary: 'The split-button menu uses the shared 13px menu radius.',
+    kind: 'changed',
+  },
+  {
+    date: '2026-12-19',
+    componentName: 'tag-input',
+    title: 'Balanced tag chips and suggestion menu',
+    summary:
+      'Chip remove buttons sit 4px from the end, matching the pill height, and the suggestion list uses the 13px menu radius.',
+    kind: 'changed',
+  },
+  {
+    date: '2026-12-19',
+    componentName: 'badge',
+    title: 'Concentric padding for icon and dot badges',
+    summary:
+      'Badges with a leading icon or dot inset it by (height − glyph) / 2, so the glyph sits evenly inside the rounded end. Text-only badges are unchanged.',
+    kind: 'changed',
+  },
+  {
+    date: '2026-12-19',
+    componentName: 'stat-card',
+    title: 'Balanced trend chip',
+    summary: 'The delta chip passes its trend icon through the Badge icon prop and gets concentric start padding.',
+    kind: 'changed',
+  },
+  {
+    date: '2026-12-19',
+    componentName: 'multi-stat-card',
+    title: 'Balanced trend chips',
+    summary: 'Per-metric delta chips use the Badge icon prop and concentric start padding.',
+    kind: 'changed',
+  },
+  {
+    date: '2026-12-19',
+    componentName: 'filter-bar',
+    title: 'Balanced filter chip ends',
+    summary: 'Filter chip end segments inset their icons evenly inside the rounded ends.',
+    kind: 'changed',
+  },
+  {
+    date: '2026-12-19',
+    componentName: 'app-shell',
+    title: 'No dead gaps between sidebar items',
+    summary:
+      'Hover and click in the small gap between sidebar items and sub-items now land on the item below, so the highlight never flickers off. Menu corners are concentric too.',
+    kind: 'fixed',
+  },
+  {
     date: '2026-09-08',
     componentName: 'avatar',
     title: 'Clearer initials and accessible navigation',

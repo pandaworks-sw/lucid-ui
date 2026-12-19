@@ -64,6 +64,32 @@ import { Label } from "@/components/ui/label"
           </div>
         </div>
       </DemoSection>
+
+      <DemoSection
+        title="Unchecked edge on every surface"
+        code={`// No props needed — the unchecked border reads at >= 3:1 on any surface.
+<div className="bg-card"><Checkbox id="c1" /></div>
+<div className="bg-background"><Checkbox id="c2" /></div>
+<div className="bg-input-bg"><Checkbox id="c3" /></div>`}
+      >
+        <p className="mb-4 text-sm text-muted-foreground">
+          Unchecked edges use the <code className="text-xs">--control-edge</code> token (stone-500 light / stone-400
+          dark), which clears the 3:1 non-text contrast minimum on cards, the page background and input surfaces in both
+          themes.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[
+            ['bg-card', 'Card'],
+            ['bg-background', 'Page'],
+            ['bg-input-bg', 'Input surface'],
+          ].map(([surface, label]) => (
+            <div key={surface} className={`flex items-center gap-3 rounded-lg border p-4 ${surface}`}>
+              <Checkbox id={`edge-${surface}`} />
+              <Label htmlFor={`edge-${surface}`}>{label}</Label>
+            </div>
+          ))}
+        </div>
+      </DemoSection>
     </div>
   );
 }

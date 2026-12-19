@@ -54,6 +54,9 @@ for (const theme of ['light', 'dark'] as const) {
       it(`keeps the keyboard focus ring visible on ${surface}`, () => {
         expect(contrast(color('--ring'), color(surface))).toBeGreaterThanOrEqual(3);
       });
+      it(`keeps unchecked control edges visible on ${surface}`, () => {
+        expect(contrast(color('--control-edge'), color(surface))).toBeGreaterThanOrEqual(3);
+      });
     }
   });
 

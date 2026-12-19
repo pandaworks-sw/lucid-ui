@@ -189,6 +189,10 @@ import { RadioGroup } from "@/components/ui/radio-group"
   </SelectableCard>
 </RadioGroup>`}
       >
+        <p className="mb-4 text-sm text-muted-foreground">
+          The unselected radio / checkbox indicator uses the <code className="text-xs">--control-edge</code> token, so
+          its edge clears 3:1 against the card in both themes.
+        </p>
         <div className="max-w-lg">
           <SingleSelectDemo />
         </div>

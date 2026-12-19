@@ -63,14 +63,25 @@ Sizes (`size` prop):
 
 ```tsx
 <Badge size="xs" variant="muted">Admin</Badge>
-<Badge size="xs" variant="warning"><Clock className="size-3" />SLA Today</Badge>
+<Badge size="xs" variant="warning" icon={Clock}>SLA Today</Badge>
 ```
+
+**Concentric start padding.** When a leading `dot` or `icon` is present, the badge tightens its start padding so the glyph sits concentric in the pill end — start inset = (pill height − glyph size) / 2:
+
+| size | leading | start padding (inside 1px border) | glyph inset from edge |
+|------|---------|-------------------|------|
+| `default` (24px) | `icon` (14px) | 4px (`ps-1`) | 5px |
+| `default` (24px) | `dot` (6px) | 8px (`ps-2`) | 9px |
+| `xs` (20px) | `icon` (12px) | 3px | 4px |
+| `xs` (20px) | `dot` (6px) | 6px (unchanged) | 7px |
+
+Text-only badges keep their symmetric padding. Pass glyphs through the `dot` / `icon` props rather than as children — a child `<svg>` does not trigger the concentric padding.
 
 Props:
 - `variant?: "default" | "secondary" | "destructive" | "outline" | "success" | "warning" | "info" | "muted" | "outline-primary" | "outline-secondary" | "outline-muted" | "outline-success" | "outline-warning" | "outline-info" | "outline-destructive"`
 - `size?: "default" | "xs"` — controls height, padding, and text size; defaults to `default`
 - `dot?: boolean` — render a leading status dot tinted to match the variant
-- `icon?: ElementType` — leading icon (any Lucide icon or component); sized to match the badge automatically
+- `icon?: ElementType` — leading icon (any Lucide icon or component); sized to match the badge automatically and padded concentrically
 - `tooltipText?: string` — override the auto-tooltip text (defaults to the children text content when truncated)
 
 When the children text is a string, Badge wraps the chip in a Tooltip automatically so long labels stay readable when truncated.
@@ -469,7 +480,7 @@ Props:
 - `formatter?: (value: number) => string` — custom number formatter. Numeric values only; overrides `decimals` / `prefix` / `suffix`.
 - `hint?: ReactNode` — text below the value.
 - `delta?: string` — trend chip text (e.g. `"+12%"`).
-- `deltaTone?: "up" | "down" | "flat"` — controls the trend chip's tone. `"up"` → success, `"down"` → destructive, `"flat"` → muted. Defaults to `"up"`.
+- `deltaTone?: "up" | "down" | "flat"` — controls the trend chip's tone. `"up"` → success, `"down"` → destructive, `"flat"` → muted. Defaults to `"up"`. The trend arrow is passed through the Badge `icon` prop, so it gets concentric start padding (shared by `MultiStatCard`).
 
 `StatCard` uses a 14px label and a 30px short-value headline with comfortable padding (`px-5`). Hints and trend chips wrap on narrow cards. Keep the same shared component rather than overriding its typography in each app.
 

@@ -200,6 +200,40 @@ export default function BadgeDemo() {
           <Badge variant="outline-destructive">Outline Destructive</Badge>
         </div>
       </DemoSection>
+
+      <DemoSection
+        title="Concentric start padding"
+        code={`// Badges with a leading dot or icon tighten their start padding so the glyph sits
+// concentric in the pill end: (pill height - glyph size) / 2.
+<Badge variant="success" dot>Active</Badge>       // default: dot 6px  -> 9px inset
+<Badge variant="info" icon={Zap}>Beta</Badge>     // default: icon 14px -> 5px inset
+<Badge size="xs" variant="warning" icon={Clock}>Due</Badge>  // xs: icon 12px -> 4px inset
+<Badge variant="secondary">Text only</Badge>      // unchanged symmetric padding`}
+      >
+        <p className="mb-4 text-sm text-muted-foreground">
+          Pass glyphs through the <code className="text-xs">dot</code> or <code className="text-xs">icon</code> props
+          (not as children) so the badge knows to apply concentric start padding. Text-only badges keep their symmetric
+          padding.
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="success" dot>
+            Active
+          </Badge>
+          <Badge variant="info" icon={Zap}>
+            Beta
+          </Badge>
+          <Badge variant="outline" icon={GitBranch}>
+            main
+          </Badge>
+          <Badge size="xs" variant="warning" icon={Clock}>
+            Due
+          </Badge>
+          <Badge size="xs" variant="success" dot>
+            Live
+          </Badge>
+          <Badge variant="secondary">Text only</Badge>
+        </div>
+      </DemoSection>
     </>
   );
 }

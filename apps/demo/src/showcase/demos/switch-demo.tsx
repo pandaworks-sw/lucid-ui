@@ -58,6 +58,31 @@ import { Label } from "@/components/ui/label"
           </div>
         </div>
       </DemoSection>
+
+      <DemoSection
+        title="Unchecked track edge on every surface"
+        code={`// No props needed — the off-state track border reads at >= 3:1 on any surface.
+<div className="bg-card"><Switch id="s1" /></div>
+<div className="bg-background"><Switch id="s2" /></div>
+<div className="bg-input-bg"><Switch id="s3" /></div>`}
+      >
+        <p className="mb-4 text-sm text-muted-foreground">
+          The unchecked track carries a 1px <code className="text-xs">--control-edge</code> border so the off state is
+          visible at &gt;= 3:1 on cards, the page background and input surfaces. The checked state is unchanged.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[
+            ['bg-card', 'Card'],
+            ['bg-background', 'Page'],
+            ['bg-input-bg', 'Input surface'],
+          ].map(([surface, label]) => (
+            <div key={surface} className={`flex items-center gap-3 rounded-lg border p-4 ${surface}`}>
+              <Switch id={`edge-${surface}`} />
+              <Label htmlFor={`edge-${surface}`}>{label}</Label>
+            </div>
+          ))}
+        </div>
+      </DemoSection>
     </div>
   );
 }

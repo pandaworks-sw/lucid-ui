@@ -15,6 +15,10 @@ export default function MultiStatCardDemo() {
   ]}
 />`}
       >
+        <p className="mb-4 text-sm text-muted-foreground">
+          The delta badge renders its trend arrow through the Badge <code className="text-xs">icon</code> prop, so the
+          arrow sits concentric in the pill end (5px inset for a 14px icon in a 24px badge).
+        </p>
         <MultiStatCard
           items={[
             { icon: Users, label: 'Total', value: 124, hint: 'Appraisals in stage' },

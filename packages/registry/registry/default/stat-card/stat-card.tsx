@@ -74,8 +74,7 @@ function StatCard({
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           {hint && <span>{hint}</span>}
           {delta && (
-            <Badge variant={DELTA_VARIANT[deltaTone]}>
-              <DeltaIcon className="size-3" />
+            <Badge variant={DELTA_VARIANT[deltaTone]} icon={DeltaIcon}>
               {delta}
             </Badge>
           )}

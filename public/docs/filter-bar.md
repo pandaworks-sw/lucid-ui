@@ -42,3 +42,5 @@ const activeKeys = new Set(filters.map(f => f.key))
 
 Filter field types: `option`, `date`, `date-range`, `text`
 Filter operators: `is`, `before`, `after` (date), `between` (date-range), `contains`, `equals`, `starts_with` (text)
+
+Active filter chips use concentric end padding: the leading remove (×) icon and the trailing chevron sit 7.5px from the chip edge — (27px chip height − 12px icon) / 2 — via `pl-[6.5px]` / `pr-[6.5px]` inside the 1px border.

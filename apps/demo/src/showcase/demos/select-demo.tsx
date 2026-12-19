@@ -71,6 +71,35 @@ export default function SelectDemo() {
           </Select>
         </div>
       </DemoSection>
+
+      <DemoSection
+        title="Concentric corners"
+        code={`// SelectContent uses rounded-menu (13px = item 8px + p-1 4px + border 1px).
+<Select>
+  <SelectTrigger className="w-48">
+    <SelectValue placeholder="Pick a team" />
+  </SelectTrigger>
+  <SelectContent>
+    <SelectItem value="design">Design</SelectItem>
+    <SelectItem value="engineering">Engineering</SelectItem>
+  </SelectContent>
+</Select>`}
+      >
+        <p className="mb-4 text-sm text-muted-foreground">
+          The dropdown panel uses <code className="text-xs">rounded-menu</code>, so the highlighted item&apos;s corner
+          is concentric with the panel corner. Open it and hover the first or last item to see the matching curves.
+        </p>
+        <Select>
+          <SelectTrigger className="w-48">
+            <SelectValue placeholder="Pick a team" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="design">Design</SelectItem>
+            <SelectItem value="engineering">Engineering</SelectItem>
+            <SelectItem value="people">People</SelectItem>
+          </SelectContent>
+        </Select>
+      </DemoSection>
     </div>
   );
 }
