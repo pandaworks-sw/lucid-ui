@@ -174,7 +174,7 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function TagInput(
             )}
           >
             {value.map((tag, index) => (
-              <Badge key={`${tag}-${index}`} variant="secondary" className="gap-1 pl-2 pr-1">
+              <Badge key={`${tag}-${index}`} variant="secondary" className="gap-1 pl-2 pr-[3px]">
                 <span className="truncate">{tag}</span>
                 <button
                   type="button"
@@ -184,7 +184,7 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function TagInput(
                     event.stopPropagation();
                     remove(index);
                   }}
-                  className="-mr-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full text-secondary-foreground/70 hover:bg-foreground/10 hover:text-secondary-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex h-4 w-4 items-center justify-center rounded-full text-secondary-foreground/70 hover:bg-foreground/10 hover:text-secondary-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -216,7 +216,7 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function TagInput(
         <PopoverContent
           align="start"
           sideOffset={4}
-          className="w-(--radix-popper-anchor-width) p-1"
+          className="w-(--radix-popper-anchor-width) rounded-menu p-1"
           onOpenAutoFocus={(event) => event.preventDefault()}
         >
           <div className="max-h-60 overflow-auto">

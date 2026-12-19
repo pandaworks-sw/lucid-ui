@@ -35,6 +35,10 @@ export default function TagInputDemo() {
   placeholder="Type and press Enter…"
 />`}
       >
+        <p className="mb-4 text-sm text-muted-foreground">
+          Each chip&apos;s remove button sits concentric in the chip end: 4px from the edge for a 16px button in a 24px
+          chip.
+        </p>
         <div className="space-y-1">
           <Label htmlFor="freeform-tags">Project labels</Label>
           <TagInput id="freeform-tags" value={freeForm} onChange={setFreeForm} placeholder="Type and press Enter…" />

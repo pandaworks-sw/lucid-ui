@@ -136,6 +136,52 @@ async function run() {
       await page.keyboard.press('Escape');
       await page.getByRole('menu').waitFor({ state: 'hidden' });
     });
+    // Pointer in the gap between two sidebar items must hover and activate the lower item.
+    async function sidebarGap(selector, upper, lower) {
+      const items = page.locator(selector);
+      await items.nth(lower).scrollIntoViewIfNeeded();
+      const [a, b] = await Promise.all([items.nth(upper).boundingBox(), items.nth(lower).boundingBox()]);
+      const x = b.x + b.width / 2;
+      const y = (a.y + a.height + b.y) / 2;
+      assert(b.y - (a.y + a.height) > 0, `${selector}: expected a gap between items ${upper} and ${lower}`);
+      await page.mouse.move(x, y);
+      const hit = await page.evaluate(
+        ([px, py, sel]) => {
+          const element = document.elementFromPoint(px, py)?.closest(sel);
+          return element && { text: element.textContent.trim(), bg: getComputedStyle(element).backgroundColor };
+        },
+        [x, y, selector]
+      );
+      const expected = (await items.nth(lower).textContent()).trim();
+      assert.equal(hit?.text, expected, `${selector}: gap is not part of "${expected}"`);
+      // Hover colours animate in (transition-colors), so poll until the fill settles.
+      const hovered = await page
+        .waitForFunction(
+          ([px, py, sel]) => {
+            const element = document.elementFromPoint(px, py)?.closest(sel);
+            return element && getComputedStyle(element).backgroundColor !== 'rgba(0, 0, 0, 0)';
+          },
+          [x, y, selector],
+          { timeout: 2000 }
+        )
+        .then(
+          () => true,
+          () => false
+        );
+      assert(hovered, `${selector}: no hover state in the gap (${hit.bg})`);
+      await page.mouse.click(x, y);
+      await page.waitForFunction(
+        ([sel, index]) => document.querySelectorAll(sel)[index]?.getAttribute('data-active') === 'true',
+        [selector, lower]
+      );
+    }
+    await check(`${theme}: sidebar gap hover and click`, async () => {
+      await page.goto(`${BASE_URL}/pure-showcase#/dashboard`);
+      await sidebarGap('[data-sidebar="menu"] > li > [data-sidebar="menu-button"]', 2, 3);
+      await page.goto(`${BASE_URL}/#/app-shell`);
+      await page.getByRole('heading', { name: 'Gap-free menu hit area' }).waitFor();
+      await sidebarGap('[data-sidebar="menu-sub-button"]', 0, 1);
+    });
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 1000 });
       for (const route of ['dashboard', 'projects']) {

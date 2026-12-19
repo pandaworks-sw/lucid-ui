@@ -16,6 +16,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
@@ -114,6 +117,62 @@ import { Button } from "@/components/ui/button"
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+      </DemoSection>
+
+      <DemoSection
+        title="Submenu and concentric corners"
+        code={`// Menu and submenu panels use rounded-menu: item radius (8px) + p-1 (4px) + border (1px) = 13px,
+// so the item highlight sits concentric inside the panel corner.
+<DropdownMenu>
+  <DropdownMenuTrigger asChild>
+    <Button variant="outline">Invite</Button>
+  </DropdownMenuTrigger>
+  <DropdownMenuContent className="w-48">
+    <DropdownMenuItem>Copy invite link</DropdownMenuItem>
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger>Invite by</DropdownMenuSubTrigger>
+      <DropdownMenuSubContent>
+        <DropdownMenuItem>Email</DropdownMenuItem>
+        <DropdownMenuItem>Message</DropdownMenuItem>
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  </DropdownMenuContent>
+</DropdownMenu>`}
+      >
+        <p className="mb-4 text-sm text-muted-foreground">
+          Menu and submenu panels use the <code className="text-xs">rounded-menu</code> radius (13px = 8px item radius +
+          4px padding + 1px border), so the hovered item&apos;s corner runs parallel to the panel corner.
+        </p>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline">
+              <UserPlus />
+              Invite
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className="w-48" align="start">
+            <DropdownMenuItem>
+              <Plus />
+              Copy invite link
+            </DropdownMenuItem>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <Users />
+                Invite by
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuItem>
+                  <Mail />
+                  Email
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <MessageSquare />
+                  Message
+                </DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </DemoSection>
     </div>
   );

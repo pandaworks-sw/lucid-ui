@@ -149,6 +149,10 @@ const activeKeys = useMemo(() => new Set(filters.map((f) => f.key)), [filters])
 />
 <ActiveFilters fields={fields} filters={filters} onChange={setFilters} />`}
       >
+        <p className="mb-4 text-sm text-muted-foreground">
+          Active filter chips use concentric end padding: the leading remove icon and trailing chevron sit 7.5px from
+          the chip edge ((27px chip - 12px icon) / 2).
+        </p>
         <div className="w-full space-y-3">
           <p className="text-sm text-muted-foreground">
             Click the filter icon to select a field. Active filters appear as segmented chips below with operator and

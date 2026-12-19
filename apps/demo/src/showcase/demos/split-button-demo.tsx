@@ -56,6 +56,10 @@ import {
   </SplitButtonMenu>
 </SplitButton>`}
       >
+        <p className="mb-4 text-sm text-muted-foreground">
+          The menu panel uses <code className="text-xs">rounded-menu</code> (13px = 8px item radius + 4px padding + 1px
+          border), so item highlights sit concentric in the panel corners.
+        </p>
         <div className="flex flex-wrap items-center gap-4">
           <SplitButton>
             <SplitButtonAction onClick={() => {}}>
