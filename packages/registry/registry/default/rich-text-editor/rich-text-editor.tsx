@@ -111,7 +111,7 @@ const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(function 
       data-disabled={disabled || undefined}
       aria-invalid={ariaInvalid}
       className={cn(
-        'w-full rounded-md border border-input bg-input-bg text-sm shadow-xs transition-all duration-150 ease-out ring-offset-background',
+        'w-full rounded-md border border-field-edge bg-input-bg text-sm shadow-xs transition-all duration-150 ease-out ring-offset-background',
         'focus-within:outline-none focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:shadow-sm',
         disabled && 'cursor-not-allowed opacity-40 shadow-none',
         ariaInvalid && 'border-destructive focus-within:ring-destructive',

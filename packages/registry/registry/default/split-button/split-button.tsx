@@ -12,6 +12,7 @@ import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { ChevronDown, Loader2 } from 'lucide-react';
 
+import { SOLID_TONE } from '@/lib/button-tone';
 import { cn } from '@/lib/utils';
 
 /* ─────────────────────────────────────────────
@@ -23,8 +24,10 @@ const splitButtonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
-        destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+        // Same solid tone as Button's default / destructive. Destructive uses
+        // the AA red (white text 6.3:1) instead of `--destructive` (4.38:1).
+        default: `bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 [--btn-base:var(--primary)] ${SOLID_TONE}`,
+        destructive: `bg-destructive-aa text-destructive-foreground shadow-xs hover:shadow-sm [--btn-base:var(--destructive-aa)] ${SOLID_TONE}`,
         outline: 'border border-input bg-background hover:bg-accent hover:text-accent-foreground',
         secondary: 'bg-input-bg text-secondary-foreground hover:bg-input-bg/80',
         ghost: 'hover:text-brand',
@@ -202,7 +205,7 @@ function SplitButtonMenu({
             'data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
             'data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2',
             'data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2',
-            'origin-[--radix-dropdown-menu-content-transform-origin]',
+            'origin-(--radix-dropdown-menu-content-transform-origin)',
             contentClassName
           )}
         >

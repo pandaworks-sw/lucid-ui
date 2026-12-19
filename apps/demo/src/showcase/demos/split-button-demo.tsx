@@ -12,6 +12,7 @@ import {
   Clock,
   CheckCircle2,
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { DemoSection } from '@/showcase/component-page';
 import {
   SplitButton,
@@ -271,6 +272,40 @@ import {
               <SplitButtonMenuItem onSelect={() => {}}>
                 <Trash2 /> Permanently Delete
               </SplitButtonMenuItem>
+            </SplitButtonMenu>
+          </SplitButton>
+        </div>
+      </DemoSection>
+
+      <DemoSection
+        title="Solid tone"
+        code={`// default and destructive share Button's solid tone.
+// destructive fills with --destructive-aa: white label 6.4:1.
+<SplitButton variant="destructive">
+  <SplitButtonAction>Delete</SplitButtonAction>
+  <SplitButtonMenu>
+    <SplitButtonMenuItem>Delete all</SplitButtonMenuItem>
+  </SplitButtonMenu>
+</SplitButton>`}
+      >
+        <p className="mb-4 text-sm text-muted-foreground">
+          The <code className="text-xs">default</code> and <code className="text-xs">destructive</code> variants match
+          Button: one base colour drives rest, hover and pressed. Destructive uses{' '}
+          <code className="text-xs">--destructive-aa</code>, so the white label is 6.4:1 in both themes.
+        </p>
+        <div className="flex flex-wrap items-center gap-4">
+          <Button>Button</Button>
+          <SplitButton variant="default">
+            <SplitButtonAction>Split button</SplitButtonAction>
+            <SplitButtonMenu>
+              <SplitButtonMenuItem>Option A</SplitButtonMenuItem>
+            </SplitButtonMenu>
+          </SplitButton>
+          <Button variant="destructive">Button</Button>
+          <SplitButton variant="destructive">
+            <SplitButtonAction>Split button</SplitButtonAction>
+            <SplitButtonMenu>
+              <SplitButtonMenuItem>Delete all</SplitButtonMenuItem>
             </SplitButtonMenu>
           </SplitButton>
         </div>

@@ -74,6 +74,7 @@ Free-form commits surface an inline error (`"foo" is not in the allowed list.`).
 - **Escape**: closes the suggestions popover.
 - **Disabled**: blocks all commits and the chip × buttons.
 - **Chip geometry**: the 16px remove button sits concentric in the 24px chip end (4px from the edge, `pr-[3px]` inside the 1px border). The suggestions popover uses `rounded-menu` like other menus.
+- **Contrast**: the box border uses `--field-edge` (≥3:1 on card and page). Chips have a `bg-card` fill and a `--field-edge` edge (3.38:1 light / 4.02:1 dark against the box), so they stay visible on the input fill.
 - **Cap reached**: the input is disabled and a `Maximum of N tags reached.` hint replaces the placeholder area.
 
 ## When to reach for something else

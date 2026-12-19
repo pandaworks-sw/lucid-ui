@@ -192,8 +192,15 @@
     /* Edge of unchecked boolean controls (Checkbox, RadioGroup, Switch track,
        SelectableCard indicator). WCAG 1.4.11 needs >= 3:1 against the surface
        next to the control: stone-500 is 5.46:1 on the white card, 4.54:1 on the
-       stone-150 page, 4.89:1 on input-bg. Text-field borders keep `--input`. */
+       stone-150 page, 4.89:1 on input-bg. */
     --control-edge: var(--stone-500);
+    /* Boundary of text fields and field-like triggers (Input, Textarea, Select,
+       TagInput, date-picker and select-picker triggers, outline Toggle). The
+       lightest value between stone-400 and stone-500 that clears WCAG 1.4.11's
+       3:1 everywhere: 3.77:1 on the white card, 3.14:1 on the stone-150 page,
+       3.38:1 on the input-bg fill. `--input` is unchanged (it also feeds the
+       Switch track and the dark Checkbox fill). */
+    --field-edge: #79858f;
     --ring: var(--panda-600);
     --chart-1: var(--panda-400);
     --chart-2: var(--panda-600);
@@ -247,6 +254,9 @@
     /* stone-400: 4.24:1 on the stone-700 card, 5.37:1 on stone-800, 6.10:1 on
        the stone-900 page. */
     --control-edge: var(--stone-400);
+    /* 3.17:1 on the stone-700 card, 4.56:1 on the stone-900 page, 4.02:1 on the
+       stone-800 input-bg fill. */
+    --field-edge: #75818b;
     --ring: var(--panda-400);
     --chart-1: var(--panda-300);
     --chart-2: var(--panda-500);
@@ -285,6 +295,7 @@
     :root {
       --border: var(--stone-500);
       --input: var(--stone-500);
+      --field-edge: var(--stone-500);
       --card-border: var(--stone-500);
       --sidebar-border: var(--stone-500);
       --muted-foreground: var(--stone-700);
@@ -293,6 +304,7 @@
     .dark {
       --border: var(--stone-400);
       --input: var(--stone-400);
+      --field-edge: var(--stone-400);
       --card-border: var(--stone-400);
       --sidebar-border: var(--stone-400);
       --muted-foreground: var(--stone-200);
@@ -325,6 +337,7 @@
     --color-card-border: var(--card-border);
     --color-track: var(--track);
     --color-control-edge: var(--control-edge);
+    --color-field-edge: var(--field-edge);
     --color-ring: var(--ring);
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);

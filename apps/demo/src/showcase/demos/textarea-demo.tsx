@@ -29,6 +29,28 @@ export default function TextareaDemo() {
           <Textarea disabled placeholder="This textarea is disabled." />
         </div>
       </DemoSection>
+
+      <DemoSection
+        title="Edge on every surface"
+        code={`// No props needed — the border reads at >= 3:1 on any surface.
+<div className="bg-card"><Textarea placeholder="On a card" /></div>`}
+      >
+        <p className="mb-4 text-sm text-muted-foreground">
+          The border uses the <code className="text-xs">--field-edge</code> token (#79858f light / #75818b dark), which
+          clears the 3:1 non-text contrast minimum on cards, the page background and input surfaces in both themes.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[
+            ['bg-card', 'Card'],
+            ['bg-background', 'Page'],
+            ['bg-input-bg', 'Input surface'],
+          ].map(([surface, label]) => (
+            <div key={surface} className={`rounded-lg border p-4 ${surface}`}>
+              <Textarea aria-label={`Notes on ${label}`} placeholder={label} />
+            </div>
+          ))}
+        </div>
+      </DemoSection>
     </div>
   );
 }

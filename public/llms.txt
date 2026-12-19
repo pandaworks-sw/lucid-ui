@@ -70,25 +70,26 @@ All tokens live in [packages/registry/src/styles.css](../packages/registry/src/s
 Each has a `--{name}-foreground: #FFFFFF` companion for solid-bg-+-white-text controls.
 
 **WCAG AA pairings (text on tinted bg)** — the chroma tokens cannot pass 4.5:1 against their own tints. For text on `bg-X/15` (light) and `bg-X/20` (dark), use:
-- `--success-soft-fg` (light `#377336` / dark `#9FD0A2`) — ~4.7:1 / ~7.4:1
-- `--info-soft-fg` (light `#2964C4` / dark `#9FC2F0`) — ~4.7:1 / ~7.2:1
-- `--warning-soft-fg` (light `#955B0E` / dark `#F0C47A`) — ~5.2:1 / ~7.2:1
+- `--success-soft-fg` (light `#336A32` / dark `#9FD0A2`) — light 4.61:1 on the page tint, 5.44:1 on white / dark ~7.4:1
+- `--info-soft-fg` (light `#255BB2` / dark `#9FC2F0`) — light 4.61:1 on the page tint, 5.44:1 on white / dark ~7.2:1
+- `--warning-soft-fg` (light `#8B550D` / dark `#F0C47A`) — light 4.55:1 on the page tint, 5.37:1 on white / dark ~7.2:1
 - `--destructive-soft-fg` (light `#A23120` / dark `#F0A896`) — ~5.5:1 / ~7.0:1
 - `--destructive-aa: #A8392A` (same in both themes) — solid red bg with white text, 6.3:1
 
 **Adaptive theme tokens (shadcn-style)** — these swap values between light and dark:
-- `--background` (stone-50 / stone-800), `--foreground` (stone-800 / stone-150)
+- `--background` (stone-150 / stone-900), `--foreground` (stone-800 / stone-150)
 - `--card` (white / stone-700), `--popover` (white / stone-700)
 - `--primary` (stone-800 / stone-150), `--secondary` (stone-100 / stone-700)
 - `--muted` (stone-100 / stone-700), `--accent` (stone-150 / stone-600)
 - `--brand` (panda-400, both modes), `--destructive` (chroma --danger, both modes)
 - `--control-edge` (stone-500 / stone-400) — unchecked edge of Checkbox, RadioGroup, Switch track and SelectableCard indicator; ≥4.2:1 on every card/page/input-bg surface in both themes
 - `--radius-menu` / `rounded-menu` (13px = 8px item radius + 4px padding + 1px border) — container radius for menu-like surfaces with `p-1` and rounded items
-- `--border`, `--input` (stone-200 / stone-600); `--input-bg` (stone-100 / stone-800) — field surface for `Input`, `Textarea`, `SelectTrigger`, outline `Button`, `AttachmentInput` compact
+- `--border`, `--input` (stone-200 / stone-600); `--input-bg` (stone-100 / stone-800) — field surface for `Input`, `Textarea`, `SelectTrigger`, outline `Button`, `AttachmentInput` compact. `--input` is no longer a text-field border; it fills the unchecked Switch track and the dark Checkbox
+- `--field-edge` (`#79858F` / `#75818B`, `border-field-edge`) — text-field border: Input (and Number/Password/Search inputs), Textarea, Select trigger, TagInput box and chips, DatePicker / DateRangePicker / SelectPicker triggers, Calendar dropdowns, AttachmentInput, RichTextEditor, outline Toggle. Light 3.77:1 on white card, 3.14:1 on the stone-150 page, 3.38:1 on stone-100 input-bg; dark 3.17:1 on stone-700 card, 4.56:1 on the stone-900 page, 4.02:1 on stone-800 input-bg
 - `--ring` (panda-600 / panda-400), `--brand-text` (panda-700 / panda-300), `--muted-foreground` (stone-600 / stone-300)
 - `--card-border` (stone-300 / stone-500) — the `Card` frame (`border-card-border`)
 - `--track` (stone-200 / stone-600) — meter, slider and stepper tracks (`bg-track`); unlike `--border` it does not darken under `prefers-contrast: more`
-- Under `prefers-contrast: more`: `--border`, `--input`, `--card-border`, `--sidebar-border` → stone-500 / stone-400; `--muted-foreground` → stone-700 / stone-200
+- Under `prefers-contrast: more`: `--border`, `--input`, `--field-edge`, `--card-border`, `--sidebar-border` → stone-500 / stone-400; `--muted-foreground` → stone-700 / stone-200
 - `--chart-{1..5}` for data viz palettes
 - Sidebar mirror tokens: `--sidebar-background`, `--sidebar-foreground`, `--sidebar-primary`, `--sidebar-accent`, `--sidebar-border`, `--sidebar-ring`
 
@@ -322,7 +323,7 @@ For **variant / tone / surface / size choices** within a chosen component (e.g. 
 - All theme colors are CSS variables defined in `@pandaworks-sw/lucid-ui/styles.css` (stone neutrals + panda-blue accent + semantic success/info/warning/danger)
 - Color space: OKLCH for `bg-pattern-*` utilities; design tokens use HEX for portability
 - Pattern backgrounds: `bg-pattern-{dots,grid,cross,noise,stripes,danger,aurora*}` plus masks `bg-pattern-{fade-edges,fade-bottom,fade-right,spotlight}`. Decorative only; put pattern + mask on an `aria-hidden` layer because a mask also hides children. See [patterns.md](docs/patterns.md)
-- High contrast: `@media (prefers-contrast: more)` raises `--border`, `--input`, `--card-border` and `--sidebar-border` to ≥3:1 and darkens/lightens `--muted-foreground`. No opt-in needed
+- High contrast: `@media (prefers-contrast: more)` raises `--border`, `--input`, `--field-edge`, `--card-border` and `--sidebar-border` to ≥3:1 and darkens/lightens `--muted-foreground`. No opt-in needed
 - Icons: Lucide React (`lucide-react`)
 - Fonts: Inter (sans), Comfortaa (display), JetBrains Mono (mono) — load via Google Fonts in your `index.html`
 
@@ -355,6 +356,44 @@ Each entry contains:
 - **details**: concise description of the change
 
 ---
+
+### 2026-12-19
+
+- component: input, textarea, select, tag-input, date-picker, date-range-picker, select-picker, calendar, attachment-input, rich-text-editor
+  change: fixed
+  breaking: false
+  details: Text-field borders use a new `--field-edge` token (`border-field-edge`) instead of `--input`. Light #79858f: 3.77:1 on the white card, 3.14:1 on the stone-150 page, 3.38:1 on the stone-100 input-bg. Dark #75818b: 3.17:1 on the stone-700 card, 4.56:1 on the stone-900 page, 4.02:1 on the stone-800 input-bg. Previously 1.21–1.35:1 light and 1.44–2.08:1 dark. Lightest values that clear 3:1 on every surface. Under `prefers-contrast: more`: stone-500 light / stone-400 dark. Focus ring unchanged. `--input` keeps its value (it still fills the Switch track and the dark Checkbox). DatePicker, DateRangePicker and SelectPicker add `border-field-edge` to their outline-Button triggers; Calendar's month/year dropdown uses it too.
+  action: None required. Text-field borders look darker in both themes. Replace `border-input` with `border-field-edge` on custom text fields so they match.
+- component: toggle, toggle-group
+  change: fixed
+  breaking: false
+  details: On state is a solid `bg-primary text-primary-foreground` fill (was `bg-input-bg`, 1.12–1.27:1 against off). On fill vs surface: light 16.03:1 card / 13.33:1 page; dark 10.51:1 card / 15.13:1 page. Label on the fill 15.19:1 light / 13.33:1 dark. Hover uses `bg-input-bg`. `outline` variant border is `border-field-edge` (3.14–3.77:1 light, 3.17–4.56:1 dark; was 1.21–2.08:1) and `border-primary` when on. The default variant stays borderless.
+  action: Remove local `data-[state=on]:` overrides that were added to make the on state visible.
+- component: split-button
+  change: fixed
+  breaking: false
+  details: `default` and `destructive` use Button's solid tone (`btn-tone`, same `@supports` fallback). `destructive` fill moves from `--destructive` (white text 4.38:1) to `--destructive-aa` (6.4:1 both themes). Default label 15.19:1 light / 13.33:1 dark. Divider unchanged. `outline`, `secondary`, `ghost` unchanged.
+  action: None.
+- component: select, dropdown-menu, tooltip, split-button, app-shell
+  change: fixed
+  breaking: false
+  details: Tailwind v3 `-[--var]` classes (ignored by Tailwind v4) converted to `-(--var)`. Select content now caps its height at `--radix-select-content-available-height` (was unbounded) and animates from the Radix transform origin; DropdownMenu, Tooltip and the SplitButton menu animate from the Radix origin; the AppShell user menu matches its trigger width (min 224px).
+  action: If local code copied the v3 form, convert `max-h-[--x]` to `max-h-(--x)`.
+- component: tag-input
+  change: fixed
+  breaking: false
+  details: Chips get a `bg-card` fill and a `border-field-edge` edge, so they stand out from the input fill. Chip edge vs box 3.38:1 light / 4.02:1 dark (the chip fill used to equal the box, 1.0:1).
+  action: None.
+- component: app-shell
+  change: fixed
+  breaking: false
+  details: The first and last `SidebarMenuSubButton` also cover the 2px `py-0.5` strip at the top and bottom of `SidebarMenuSub`, so there is no dead strip in the sub-list.
+  action: None.
+- component: foundations
+  change: fixed
+  breaking: false
+  details: New `--field-edge` token (light #79858f, dark #75818b; contrast-more stone-500 / stone-400) and `field-edge` colour utility. Token reference corrected to match styles.css: `--background` is stone-150 light / stone-900 dark; light `--success-soft-fg` #336A32, `--info-soft-fg` #255BB2, `--warning-soft-fg` #8B550D.
+  action: None.
 
 ### 2026-12-19
 

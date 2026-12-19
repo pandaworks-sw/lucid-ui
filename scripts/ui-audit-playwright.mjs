@@ -65,6 +65,33 @@ async function run() {
       colorScheme: theme,
       reducedMotion: 'reduce',
     });
+    // Contrast helpers shared by the evaluate() calls below (sRGB relative luminance).
+    await context.addInitScript(() => {
+      const rgba = (color) => {
+        const [r, g, b, a = 1] = color.match(/[\d.]+/g).map(Number);
+        return { r, g, b, a };
+      };
+      // Solid colour of the nearest ancestor with an opaque background.
+      const surfaceOf = (element) => {
+        for (let node = element.parentElement; node; node = node.parentElement) {
+          const bg = rgba(getComputedStyle(node).backgroundColor);
+          if (bg.a === 1) return bg;
+        }
+        return rgba(getComputedStyle(document.documentElement).backgroundColor);
+      };
+      const luminance = ({ r, g, b }) => {
+        const linear = [r, g, b].map((v) => {
+          const c = v / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+      };
+      const ratio = (a, b) => {
+        const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+        return (high + 0.05) / (low + 0.05);
+      };
+      window.__contrast = { rgba, surfaceOf, ratio };
+    });
     const page = await context.newPage();
     page.on('pageerror', (error) => result.pageErrors.push(String(error)));
     page.on('console', (message) => {
@@ -283,6 +310,159 @@ async function run() {
       await page.keyboard.press('Escape');
       await page.getByRole('menu').waitFor({ state: 'hidden' });
     });
+    // Tailwind v4 ignores the v3 `-[--var]` form, so check the Radix size and origin
+    // variables actually reach the computed style.
+    await check(`${theme}: Radix size and origin variables apply`, async () => {
+      await page.goto(`${BASE_URL}/#/select`);
+      await page.locator('button[role="combobox"]').first().click();
+      const listbox = page.getByRole('listbox');
+      await listbox.waitFor();
+      const select = await listbox.evaluate((element) => {
+        const content = element.closest('[data-radix-select-viewport]')?.parentElement ?? element;
+        const style = getComputedStyle(content);
+        return {
+          maxHeight: style.maxHeight,
+          available: style.getPropertyValue('--radix-select-content-available-height').trim(),
+        };
+      });
+      assert.notEqual(select.maxHeight, 'none', 'select max-height not applied');
+      assert(
+        Math.abs(Number.parseFloat(select.maxHeight) - Number.parseFloat(select.available)) < 0.5,
+        `select max-height ${select.maxHeight} does not follow the available height ${select.available}`
+      );
+      // The computed origin must equal what the Radix variable resolves to on the same box.
+      // Polled: the popper writes the variable a frame after the content mounts.
+      const originApplied = (selector, variable) =>
+        page
+          .waitForFunction(
+            ([sel, name]) => {
+              const element = document.querySelector(sel);
+              if (!element || !getComputedStyle(element).getPropertyValue(name).trim()) return false;
+              const applied = getComputedStyle(element).transformOrigin;
+              const previous = element.style.transformOrigin;
+              element.style.transformOrigin = `var(${name})`;
+              const expected = getComputedStyle(element).transformOrigin;
+              element.style.transformOrigin = previous;
+              return applied === expected;
+            },
+            [selector, variable],
+            { timeout: 2000 }
+          )
+          .then(
+            () => true,
+            () => false
+          );
+      assert(
+        await originApplied(':has(> [data-radix-select-viewport])', '--radix-select-content-transform-origin'),
+        'select transform-origin not applied'
+      );
+      await page.keyboard.press('Escape');
+
+      await page.goto(`${BASE_URL}/#/dropdown-menu`);
+      await page.getByRole('button', { name: 'Open Menu', exact: true }).click();
+      await page.getByRole('menu').waitFor();
+      assert(
+        await originApplied('[role="menu"]', '--radix-dropdown-menu-content-transform-origin'),
+        'dropdown transform-origin not applied'
+      );
+      await page.keyboard.press('Escape');
+      await page.getByRole('menu').waitFor({ state: 'hidden' });
+
+      await page.goto(`${BASE_URL}/pure-showcase#/dashboard`);
+      const userTrigger = page.getByRole('button', { name: /Ahmad Razif/ });
+      await userTrigger.waitFor();
+      // Measure before opening: Radix hides the trigger from the a11y tree once the menu is open.
+      const triggerWidth = (await userTrigger.boundingBox()).width;
+      await userTrigger.click();
+      const menuWidth = await page.getByRole('menu').evaluate((element) => element.getBoundingClientRect().width);
+      await page.keyboard.press('Escape');
+      assert(
+        Math.abs(menuWidth - Math.max(triggerWidth, 224)) < 1,
+        `user menu ${menuWidth}px does not match trigger ${triggerWidth}px`
+      );
+    });
+    // Every text-field boundary sits on --field-edge and must clear 3:1 on whatever surface holds it.
+    for (const contrast of ['no-preference', 'more']) {
+      await check(`${theme} contrast ${contrast}: text-field edges`, async () => {
+        await page.emulateMedia({ contrast });
+        const failures = [];
+        for (const [route, selector] of [
+          ['input', '[data-slot="input"]'],
+          ['textarea', 'textarea'],
+          ['select', 'button[role="combobox"]'],
+          ['tag-input', '[data-slot="tag-input"]'],
+        ]) {
+          await page.goto(`${BASE_URL}/#/${route}`);
+          await page.locator(selector).first().waitFor();
+          const values = await page.evaluate((sel) => {
+            const { rgba, surfaceOf, ratio } = window.__contrast;
+            return [...document.querySelectorAll(sel)]
+              .filter((element) => !element.matches(':disabled, [aria-invalid="true"], [data-disabled]'))
+              .map((element) => ratio(rgba(getComputedStyle(element).borderTopColor), surfaceOf(element)));
+          }, selector);
+          if (values.length === 0) failures.push(`${route}: no fields found`);
+          for (const [index, value] of values.entries()) {
+            if (value < 3) failures.push(`${route} ${index}: ${value.toFixed(2)}`);
+          }
+        }
+        await page.emulateMedia({ contrast: 'no-preference' });
+        assert.deepEqual(failures, [], `field edges under 3:1: ${failures.join(', ')}`);
+      });
+    }
+    await check(`${theme}: toggle state and split-button text contrast`, async () => {
+      await page.goto(`${BASE_URL}/#/toggle`);
+      const toggle = page.locator('[data-slot="toggle"][data-state="off"]:not(:disabled)').first();
+      await toggle.waitFor();
+      const measureToggles = () =>
+        page.evaluate(() => {
+          const { rgba, surfaceOf, ratio } = window.__contrast;
+          return [...document.querySelectorAll('[data-slot="toggle"]:not(:disabled)')].map((element) => {
+            const style = getComputedStyle(element);
+            const surface = surfaceOf(element);
+            const fill = rgba(style.backgroundColor);
+            return {
+              state: element.dataset.state,
+              outline: Number.parseFloat(style.borderTopWidth) > 0,
+              fillVsSurface: fill.a === 1 ? ratio(fill, surface) : 1,
+              edgeVsSurface: ratio(rgba(style.borderTopColor), surface),
+            };
+          });
+        });
+      await page.mouse.move(0, 0);
+      const before = await measureToggles();
+      await toggle.click();
+      await page.mouse.move(0, 0);
+      const after = await measureToggles();
+      await toggle.click();
+      for (const item of [...before, ...after]) {
+        if (item.state === 'on') assert(item.fillVsSurface >= 3, `toggle on-fill vs surface ${item.fillVsSurface}`);
+        if (item.outline) assert(item.edgeVsSurface >= 3, `toggle outline edge ${item.edgeVsSurface}`);
+      }
+      assert(
+        after.some((item) => item.state === 'on'),
+        'no toggle reached the on state'
+      );
+
+      await page.goto(`${BASE_URL}/#/split-button`);
+      await page.getByRole('button', { name: 'More options' }).first().waitFor();
+      const split = await page.evaluate(() => {
+        const { rgba, ratio } = window.__contrast;
+        return [...document.querySelectorAll('button[class*="bg-destructive-aa"], button[class*="bg-primary "]')]
+          .filter((element) => !element.disabled)
+          .map((element) => {
+            const style = getComputedStyle(element);
+            return {
+              text: ratio(rgba(style.color), rgba(style.backgroundColor)),
+              toned: style.backgroundImage.includes('gradient'),
+            };
+          });
+      });
+      assert(split.length > 0, 'no solid split buttons found');
+      for (const [index, item] of split.entries()) {
+        assert(item.text >= 4.5, `split-button ${index} text ${item.text.toFixed(2)}`);
+        assert(item.toned, `split-button ${index} is missing the derived tone`);
+      }
+    });
     // Pointer in the gap between two sidebar items must hover and activate the lower item.
     async function sidebarGap(selector, upper, lower) {
       const items = page.locator(selector);
@@ -328,6 +508,29 @@ async function run() {
       await page.goto(`${BASE_URL}/#/app-shell`);
       await page.getByRole('heading', { name: 'Gap-free menu hit area' }).waitFor();
       await sidebarGap('[data-sidebar="menu-sub-button"]', 0, 1);
+      // The strip between the sub-list's edge and its first / last row (SidebarMenuSub's
+      // py-0.5) must also belong to that row.
+      const edgeHits = await page.evaluate(() => {
+        const list = document.querySelector('[data-sidebar="menu-sub"]');
+        const items = list.querySelectorAll('[data-sidebar="menu-sub-button"]');
+        const [first, last] = [items[0], items[items.length - 1]];
+        const listBox = list.getBoundingClientRect();
+        const firstBox = first.getBoundingClientRect();
+        const lastBox = last.getBoundingClientRect();
+        const x = firstBox.x + firstBox.width / 2;
+        return {
+          top:
+            document
+              .elementFromPoint(x, (listBox.top + firstBox.top) / 2)
+              ?.closest('[data-sidebar="menu-sub-button"]') === first,
+          bottom:
+            document
+              .elementFromPoint(x, (lastBox.bottom + listBox.bottom) / 2)
+              ?.closest('[data-sidebar="menu-sub-button"]') === last,
+        };
+      });
+      assert(edgeHits.top, 'strip above the first sub item is dead space');
+      assert(edgeHits.bottom, 'strip below the last sub item is dead space');
     });
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 1000 });

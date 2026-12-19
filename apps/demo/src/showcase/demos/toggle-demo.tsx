@@ -75,6 +75,44 @@ import { Toggle } from "@/components/ui/toggle"
           <Bold />
         </Toggle>
       </DemoSection>
+
+      <DemoSection
+        title="On and off states"
+        code={`// The on state is a solid primary fill; outline adds a --field-edge border.
+<Toggle defaultPressed aria-label="Bold">
+  <Bold />
+</Toggle>
+<Toggle variant="outline" aria-label="Italic">
+  <Italic />
+</Toggle>`}
+      >
+        <p className="mb-4 text-sm text-muted-foreground">
+          On is a solid primary fill, so it differs from off by far more than 3:1 on cards and on the page in both
+          themes. The outline variant draws a <code className="text-xs">--field-edge</code> border that turns primary
+          when on.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {[
+            ['bg-card', 'Card'],
+            ['bg-background', 'Page'],
+          ].map(([surface, label]) => (
+            <div key={surface} className={`flex flex-wrap items-center gap-2 rounded-lg border p-4 ${surface}`}>
+              <Toggle defaultPressed aria-label={`Bold on ${label}`}>
+                <Bold />
+              </Toggle>
+              <Toggle aria-label={`Italic on ${label}`}>
+                <Italic />
+              </Toggle>
+              <Toggle variant="outline" defaultPressed aria-label={`Underline on ${label}`}>
+                <Underline />
+              </Toggle>
+              <Toggle variant="outline" aria-label={`Outline italic on ${label}`}>
+                <Italic />
+              </Toggle>
+            </div>
+          ))}
+        </div>
+      </DemoSection>
     </div>
   );
 }

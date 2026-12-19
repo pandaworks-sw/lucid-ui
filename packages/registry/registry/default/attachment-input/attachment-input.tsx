@@ -298,7 +298,7 @@ function CompactTrigger({ disabled, atLimit, onClick }: { disabled?: boolean; at
       disabled={disabled || atLimit}
       onClick={onClick}
       className={cn(
-        'flex h-9 w-full items-center gap-2 rounded-md border border-input bg-input-bg px-3 text-sm shadow-xs transition-all duration-150 ease-out',
+        'flex h-9 w-full items-center gap-2 rounded-md border border-field-edge bg-input-bg px-3 text-sm shadow-xs transition-all duration-150 ease-out',
         'text-muted-foreground',
         'hover:bg-accent hover:text-foreground hover:shadow-sm',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
