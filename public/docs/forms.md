@@ -39,6 +39,8 @@ import { Input } from "@/components/ui/input"
 <Input type="email" placeholder="name@example.com" />
 ```
 
+The border uses the `--field-edge` token (`border-field-edge`): `#79858f` light / `#75818b` dark, ≥3:1 (WCAG 1.4.11) on `--card`, `--background` and `--input-bg` in both themes. Use `border-field-edge` on any custom text field so it matches.
+
 ## PasswordInput
 
 A password field that wraps `Input` with a built-in show/hide toggle button. Forwards refs to the underlying input and accepts every standard input prop (`value`, `onChange`, `placeholder`, `autoComplete`, `disabled`, `name`, `required`, `aria-*`, etc.).
@@ -134,6 +136,8 @@ import { Textarea } from "@/components/ui/textarea"
 <Textarea placeholder="Enter description..." />
 ```
 
+The border uses the `--field-edge` token (`border-field-edge`): `#79858f` light / `#75818b` dark, ≥3:1 (WCAG 1.4.11) on `--card`, `--background` and `--input-bg` in both themes. Use `border-field-edge` on any custom text field so it matches.
+
 ## Checkbox
 
 Checkbox with checked, unchecked, and indeterminate states.
@@ -148,7 +152,7 @@ import { Label } from "@/components/ui/label"
 </div>
 ```
 
-The unchecked box border uses the `--control-edge` token (stone-500 light / stone-400 dark), which clears the 3:1 non-text minimum (WCAG 1.4.11) on `--card`, `--background` and `--input-bg` in both themes. Text-field borders (`--input`) are unchanged.
+The unchecked box border uses the `--control-edge` token (stone-500 light / stone-400 dark), which clears the 3:1 non-text minimum (WCAG 1.4.11) on `--card`, `--background` and `--input-bg` in both themes. Text-field borders use the separate `--field-edge` token.
 
 ## RadioGroup
 
@@ -170,7 +174,7 @@ import { Label } from "@/components/ui/label"
 </RadioGroup>
 ```
 
-The unchecked radio ring uses the `--control-edge` token (stone-500 light / stone-400 dark), which clears the 3:1 non-text minimum (WCAG 1.4.11) on `--card`, `--background` and `--input-bg` in both themes. Text-field borders (`--input`) are unchanged.
+The unchecked radio ring uses the `--control-edge` token (stone-500 light / stone-400 dark), which clears the 3:1 non-text minimum (WCAG 1.4.11) on `--card`, `--background` and `--input-bg` in both themes. Text-field borders use the separate `--field-edge` token.
 
 ## Switch
 
@@ -186,7 +190,7 @@ import { Label } from "@/components/ui/label"
 </div>
 ```
 
-The unchecked track carries a 1px border in the `--control-edge` token (stone-500 light / stone-400 dark), which clears the 3:1 non-text minimum (WCAG 1.4.11) on `--card`, `--background` and `--input-bg` in both themes. Text-field borders (`--input`) are unchanged.
+The unchecked track carries a 1px border in the `--control-edge` token (stone-500 light / stone-400 dark), which clears the 3:1 non-text minimum (WCAG 1.4.11) on `--card`, `--background` and `--input-bg` in both themes. Text-field borders use the separate `--field-edge` token.
 
 ## Select
 
@@ -210,7 +214,9 @@ import {
 </Select>
 ```
 
-`SelectContent` uses the `rounded-menu` radius (13px = 8px item radius + 4px `p-1` padding + 1px border), so the highlighted item is concentric with the panel corner.
+`SelectContent` uses the `rounded-menu` radius (13px = 8px item radius + 4px `p-1` padding + 1px border), so the highlighted item is concentric with the panel corner. Its height is capped at the space Radix reports (`max-h-(--radix-select-content-available-height)`), and it animates from the Radix transform origin.
+
+The trigger border uses `--field-edge` like the other text fields (≥3:1 on card, page and input fill in both themes).
 
 ## DatePicker
 

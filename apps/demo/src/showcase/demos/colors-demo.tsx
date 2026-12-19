@@ -131,7 +131,18 @@ const SEMANTIC_THEME: SemanticSwatchProps[] = [
     note: 'Aliases --danger; non-text fills',
   },
   { token: '--border', hex: 'stone-200 / stone-600', className: 'bg-border' },
-  { token: '--input', hex: 'stone-200 / stone-600', className: 'bg-input', note: 'Field border' },
+  {
+    token: '--input',
+    hex: 'stone-200 / stone-600',
+    className: 'bg-input',
+    note: 'Switch track, dark Checkbox fill',
+  },
+  {
+    token: '--field-edge',
+    hex: '#79858f / #75818b',
+    className: 'bg-field-edge',
+    note: 'Text-field border (≥3:1 on card, page, input fill)',
+  },
   {
     token: '--input-bg',
     hex: 'stone-100 / stone-800',

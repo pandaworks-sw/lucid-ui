@@ -148,5 +148,6 @@ Sidebar menu items sit 2px apart (`SidebarMenu` `gap-0.5`); sub-menu items 4px a
 
 - Buttons clip horizontally only (`overflow-x-clip`), so labels still truncate while the hit area can reach above the button.
 - The active indicator, icon-collapsed mode, tooltips, drilldown, focus rings and keyboard order are unchanged — the hit area is a pseudo-element, not a new focusable node.
-- The first item in each list, and the `py-0.5` padding above the first sub-item, are not covered.
+- The first and last `SidebarMenuSubButton` also cover the `py-0.5` strip above and below them, so the sub-list has no dead edge. The first top-level item is not extended (nothing sits above it).
+- The user menu matches its trigger width (`w-(--radix-dropdown-menu-trigger-width)`, minimum 224px).
 - `SidebarMenuSubButton` nudges itself 1px left with `-left-px` (previously `-translate-x-px`): a transform on an `overflow-x-clip` box makes Chromium clip hit-testing on both axes, which would swallow the hit area.

@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## 2026-12-19
 
+### Fixed
+
+- Text fields: Input, Textarea, the Select trigger, TagInput, AttachmentInput, RichTextEditor, the DatePicker / DateRangePicker / SelectPicker triggers and Calendar's month/year dropdown draw their border with a new `--field-edge` token (`border-field-edge`) instead of `--input`. Light `#79858f`: 3.77:1 on a white card, 3.14:1 on the stone-150 page, 3.38:1 on the stone-100 input fill. Dark `#75818b`: 3.17:1 on the stone-700 card, 4.56:1 on the stone-900 page, 4.02:1 on the stone-800 input fill. Previously 1.21–1.35:1 light and 1.44–2.08:1 dark, below the WCAG 1.4.11 3:1 minimum. These are the lightest values that clear 3:1 on every surface. Under `prefers-contrast: more` the edge moves to stone-500 light / stone-400 dark. The focus ring is unchanged. `--input` keeps its value because it still fills the Switch track and the dark Checkbox. Text-field borders look visibly darker in both themes.
+- Toggle, ToggleGroup: the on state is a solid primary fill instead of `bg-input-bg` (which measured 1.12–1.27:1 against off). On fill vs surface: 16.03:1 card / 13.33:1 page light, 10.51:1 card / 15.13:1 page dark; label on the fill 15.19:1 light / 13.33:1 dark. The `outline` variant border uses `--field-edge` (was 1.21–2.08:1) and turns primary when on.
+- SplitButton: `default` and `destructive` use Button's solid tone with the same fallback. Destructive moves to `--destructive-aa`: white text 6.4:1 (was 4.38:1). The divider still shows.
+- Tailwind v3 `-[--var]` classes, which Tailwind v4 ignores, are converted to `-(--var)`. Select content now caps its height at the available space and animates from the Radix origin; DropdownMenu, Tooltip and the SplitButton menu use the Radix transform origin; the AppShell user menu matches its trigger width. The UI audit now checks these computed values.
+- TagInput: chips get a card fill and a `--field-edge` border, so they stand out from the input fill (edge 3.38:1 light / 4.02:1 dark; the chip fill used to equal the box).
+- AppShell sidebar: the first and last sub-items also cover the 2px padding at the top and bottom of the sub-list, so there is no dead strip there.
+- `llms.txt` token reference: `--background` is stone-150 / stone-900; the light `--success-soft-fg`, `--info-soft-fg` and `--warning-soft-fg` values and ratios now match `styles.css`.
+
+### Added
+
+- `--field-edge` token and `field-edge` colour utility for text-field borders.
+
+## 2026-12-19
+
 ### Changed
 
 - Button: `default` and `destructive` derive rest, hover and pressed from one base token with CSS relative colour (`oklch(from var(--x) …)`). Rest adds a darker bottom half, a 1px top highlight and a half-pixel bottom edge; hover moves the fill away from the label colour; pressed darkens the top and moves the edge to the top. Behind `@supports`; older browsers keep the previous look. Label contrast: default 15.2 → 16.6:1 light, 11.9:1 dark in every state; destructive 6.4 → 7.4:1. `outline`, `secondary`, `ghost` and `link` are unchanged.

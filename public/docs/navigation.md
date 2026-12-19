@@ -101,9 +101,11 @@ Sizing — pair with the surrounding control density:
 
 Toggles in a row should all share one size — never mix.
 
+States: the on state is a solid `primary` fill with `primary-foreground` text — 16.03:1 card / 13.33:1 page light, 10.51:1 card / 15.13:1 page dark — so on and off are clearly different (WCAG 1.4.11). `variant="outline"` draws a `--field-edge` border (≥3:1 on card and page) that turns `primary` when on. The default variant has no border.
+
 ## ToggleGroup
 
-Same `sm` / `default` / `lg` axis as `Toggle`. Match the size to the host context using the same rules.
+Same `sm` / `default` / `lg` axis as `Toggle`. Match the size to the host context using the same rules. Items share Toggle's on state and outline edge.
 
 ```tsx
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"

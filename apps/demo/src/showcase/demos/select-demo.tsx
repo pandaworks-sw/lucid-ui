@@ -1,6 +1,8 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DemoSection } from '@/showcase/component-page';
 
+const LOCATIONS = Array.from({ length: 40 }, (_, i) => `Branch office ${i + 1}`);
+
 export default function SelectDemo() {
   return (
     <div className="space-y-8">
@@ -97,6 +99,37 @@ export default function SelectDemo() {
             <SelectItem value="design">Design</SelectItem>
             <SelectItem value="engineering">Engineering</SelectItem>
             <SelectItem value="people">People</SelectItem>
+          </SelectContent>
+        </Select>
+      </DemoSection>
+
+      <DemoSection
+        title="Long list and trigger edge"
+        code={`// The menu caps its height at the space left in the viewport and scrolls.
+<Select>
+  <SelectTrigger className="w-64">
+    <SelectValue placeholder="Choose a branch" />
+  </SelectTrigger>
+  <SelectContent>
+    {locations.map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}
+  </SelectContent>
+</Select>`}
+      >
+        <p className="mb-4 text-sm text-muted-foreground">
+          The open menu is capped at the space Radix reports and scrolls, and it opens from the trigger side. The
+          trigger border uses <code className="text-xs">--field-edge</code> like the other text fields (3:1 or more on
+          card, page and input surfaces).
+        </p>
+        <Select>
+          <SelectTrigger className="w-64" aria-label="Branch">
+            <SelectValue placeholder="Choose a branch" />
+          </SelectTrigger>
+          <SelectContent>
+            {LOCATIONS.map((l) => (
+              <SelectItem key={l} value={l}>
+                {l}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </DemoSection>

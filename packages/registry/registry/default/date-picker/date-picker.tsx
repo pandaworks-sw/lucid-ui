@@ -32,7 +32,7 @@ function DatePicker({ selected, onChange, placeholder = 'Pick a date', disabled,
         <Button
           variant="outline"
           className={cn(
-            'w-full justify-start text-left font-normal',
+            'w-full justify-start border-field-edge text-left font-normal',
             !date && 'text-muted-foreground',
             disabled && 'cursor-not-allowed opacity-50',
             className

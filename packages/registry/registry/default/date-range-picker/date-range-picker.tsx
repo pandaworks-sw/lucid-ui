@@ -124,7 +124,7 @@ function DateRangePicker({
             <Button
               variant="outline"
               className={cn(
-                'w-full justify-start text-left font-normal',
+                'w-full justify-start border-field-edge text-left font-normal',
                 !localStartDate && 'text-muted-foreground',
                 disabled && 'cursor-not-allowed opacity-50'
               )}
@@ -164,7 +164,7 @@ function DateRangePicker({
             <Button
               variant="outline"
               className={cn(
-                'w-full justify-start text-left font-normal',
+                'w-full justify-start border-field-edge text-left font-normal',
                 !localEndDate && 'text-muted-foreground',
                 disabled && 'cursor-not-allowed opacity-50'
               )}

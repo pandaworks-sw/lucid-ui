@@ -115,6 +115,30 @@ export default function TagInputDemo() {
       <DemoSection title="Disabled" code={`<TagInput value={["read-only"]} onChange={() => {}} disabled />`}>
         <TagInput value={['read-only']} onChange={() => {}} disabled />
       </DemoSection>
+
+      <DemoSection
+        title="Chips on every surface"
+        code={`// No props needed — the box edge and the chip edge read at >= 3:1.
+<TagInput value={["design", "hiring"]} onChange={setTags} />`}
+      >
+        <p className="mb-4 text-sm text-muted-foreground">
+          The box border uses <code className="text-xs">--field-edge</code>. Chips have a card fill and a{' '}
+          <code className="text-xs">--field-edge</code> edge (3.38:1 light / 4.02:1 dark against the box), so they stand
+          out from the input fill in both themes.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[
+            ['bg-card', 'Card'],
+            ['bg-background', 'Page'],
+            ['bg-input-bg', 'Input surface'],
+          ].map(([surface, label]) => (
+            <div key={surface} className={`grid gap-1.5 rounded-lg border p-4 ${surface}`}>
+              <Label htmlFor={`tags-${surface}`}>{label}</Label>
+              <TagInput id={`tags-${surface}`} value={['design', 'hiring']} onChange={() => {}} />
+            </div>
+          ))}
+        </div>
+      </DemoSection>
     </div>
   );
 }

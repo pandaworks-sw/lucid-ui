@@ -13,6 +13,54 @@ interface WhatsNewEntry {
 const ENTRIES: WhatsNewEntry[] = [
   {
     date: '2026-12-19',
+    componentName: 'input',
+    title: 'Text-field borders reach 3:1 on every surface',
+    summary:
+      'Input, Textarea, the Select trigger, TagInput, the date pickers, SelectPicker, AttachmentInput and RichTextEditor draw their border with the new --field-edge token: 3.14–3.77:1 in light and 3.17–4.56:1 in dark against card, page and input backgrounds (was 1.21–2.08:1). Borders look darker in both themes.',
+    kind: 'fixed',
+  },
+  {
+    date: '2026-12-19',
+    componentName: 'toggle',
+    title: 'Toggle on state is clearly different from off',
+    summary:
+      'Pressed toggles use a solid primary fill (10.5–16.0:1 against card and page; was 1.1–1.3:1 against off). The outline variant border uses --field-edge and turns primary when on. ToggleGroup items get the same states.',
+    kind: 'fixed',
+  },
+  {
+    date: '2026-12-19',
+    componentName: 'split-button',
+    title: 'SplitButton matches Button tone and AA red',
+    summary:
+      'Default and destructive use the same solid tone as Button. Destructive fills with the AA red, so the white label is 6.4:1 (was 4.38:1). The divider still shows.',
+    kind: 'fixed',
+  },
+  {
+    date: '2026-12-19',
+    componentName: 'select',
+    title: 'Select menu height and menu origins apply again',
+    summary:
+      'Tailwind v3-style variable classes were ignored by Tailwind v4. Select now caps its menu at the available height; Select, DropdownMenu, Tooltip and SplitButton menus open from the Radix origin; the AppShell user menu matches its trigger width.',
+    kind: 'fixed',
+  },
+  {
+    date: '2026-12-19',
+    componentName: 'tag-input',
+    title: 'Tag chips stand out from the input',
+    summary:
+      'Chips get a card fill and a --field-edge edge: 3.38:1 light / 4.02:1 dark against the box. Before, the chip fill matched the box.',
+    kind: 'fixed',
+  },
+  {
+    date: '2026-12-19',
+    componentName: 'app-shell',
+    title: 'No dead strip at the ends of a sidebar sub-list',
+    summary:
+      'The first and last sub-items also cover the 2px padding at the top and bottom of the sub-list, so hover and click land on an item there.',
+    kind: 'fixed',
+  },
+  {
+    date: '2026-12-19',
     componentName: 'button',
     title: 'Solid buttons get one-colour states',
     summary:

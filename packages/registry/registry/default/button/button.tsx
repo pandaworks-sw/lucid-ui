@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { SOLID_TONE } from '@/lib/button-tone';
 import { cn } from '@/lib/utils';
 
 type ButtonAction =
@@ -38,14 +39,6 @@ interface ActionPreset {
   variant: NonNullable<VariantProps<typeof buttonVariants>['variant']>;
   label: string;
 }
-
-// One-colour solid look (progressive enhancement). Where relative colour
-// syntax is supported, hover, pressed, the bottom-half shade and the inset
-// edges are all derived from the variant's single `--btn-base` token (see the
-// `btn-tone` utility in styles.css). Other browsers ignore every
-// `relative-color:` class and keep the plain fallback classes beside them.
-const SOLID_TONE =
-  'btn-tone relative-color:bg-(image:--btn-gradient) relative-color:shadow-(--btn-shadow) relative-color:hover:bg-(--btn-hover) relative-color:hover:shadow-(--btn-shadow) relative-color:active:bg-(--btn-active) relative-color:active:bg-(image:--btn-gradient-pressed) relative-color:active:shadow-(--btn-shadow-pressed) relative-color:disabled:shadow-none';
 
 const buttonVariants = cva(
   'relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-y-px active:shadow-none active:transition-none disabled:pointer-events-none disabled:opacity-40 disabled:shadow-none [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',

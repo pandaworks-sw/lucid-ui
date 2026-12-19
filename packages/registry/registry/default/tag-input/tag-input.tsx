@@ -167,14 +167,18 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function TagInput(
             aria-invalid={ariaInvalid}
             onClick={() => inputRef.current?.focus()}
             className={cn(
-              'flex w-full min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-input bg-input-bg px-2 py-1.5 text-sm shadow-xs transition-all duration-150 ease-out ring-offset-background',
+              'flex w-full min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-field-edge bg-input-bg px-2 py-1.5 text-sm shadow-xs transition-all duration-150 ease-out ring-offset-background',
               'focus-within:outline-none focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:shadow-sm',
               disabled && 'cursor-not-allowed opacity-40 shadow-none',
               ariaInvalid && 'border-destructive focus-within:ring-destructive'
             )}
           >
             {value.map((tag, index) => (
-              <Badge key={`${tag}-${index}`} variant="secondary" className="gap-1 pl-2 pr-[3px]">
+              <Badge
+                key={`${tag}-${index}`}
+                variant="secondary"
+                className="gap-1 border-field-edge bg-card pl-2 pr-[3px]"
+              >
                 <span className="truncate">{tag}</span>
                 <button
                   type="button"

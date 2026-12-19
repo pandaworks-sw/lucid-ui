@@ -527,6 +527,10 @@ function SidebarMenuSubButton({
         // of an overflow-x-clip box on both axes when the box itself is transformed,
         // which would swallow the ::before above it.
         'group-not-first/menu-sub-item:before:absolute group-not-first/menu-sub-item:before:inset-x-0 group-not-first/menu-sub-item:before:-top-1 group-not-first/menu-sub-item:before:h-1',
+        // The first and last items also cover SidebarMenuSub's py-0.5, so the
+        // strip between the list edge and the first/last row is not dead space.
+        'group-first/menu-sub-item:before:absolute group-first/menu-sub-item:before:inset-x-0 group-first/menu-sub-item:before:-top-0.5 group-first/menu-sub-item:before:h-0.5',
+        'group-last/menu-sub-item:after:absolute group-last/menu-sub-item:after:inset-x-0 group-last/menu-sub-item:after:-bottom-0.5 group-last/menu-sub-item:after:h-0.5',
         'data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground',
         size === 'sm' && 'text-xs',
         size === 'md' && 'text-sm',
