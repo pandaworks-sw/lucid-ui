@@ -104,6 +104,27 @@ Confirmation dialogs: Button does not include built-in confirmation. Wrap with `
 
 Dependencies: tooltip
 
+## One-colour solid states
+
+The `default` and `destructive` variants derive every state from one base colour (`--primary` and `--destructive-aa`) with CSS relative colour, `oklch(from var(--btn-base) …)`:
+
+- **Rest:** the bottom half is slightly darker, with a 1px lighter line on top and a half-pixel darker edge at the bottom.
+- **Hover:** the fill moves a little away from the label colour. Dark fills get darker; light fills (dark-mode `default`) get lighter.
+- **Pressed:** the fill moves further, the shade flips to the top half, and the edge line moves to the top. The existing 1px press-down stays; there is no scale.
+
+This sits behind `@supports (color: oklch(from red calc(l - 0.1) c h))` (the `relative-color:` variant in `styles.css`). Browsers without relative colour keep the previous look: `hover:bg-primary/90` and a flat destructive fill.
+
+Label contrast never drops below rest:
+
+| Variant | Light rest / hover / pressed | Dark rest / hover / pressed |
+|---|---|---|
+| `default` | 15.2 / 16.6 / 16.6 | 11.9 / 11.9 / 11.9 (darkest pixel) |
+| `destructive` | 6.4 / 7.4 / 7.4 | 6.4 / 7.4 / 7.4 |
+
+`outline`, `secondary`, `ghost` and `link` are unchanged: they are neutral surface buttons and keep their own hover fills. Disabled stays at 40% opacity (inactive controls are exempt from WCAG 1.4.3).
+
+To give a custom solid button the same states, set `--btn-base` and add the `btn-tone` utility plus the `relative-color:*` classes used by the `default` variant.
+
 ## Accessible names
 
 Native icon-only buttons use the tooltip text, then the action preset label, as a fallback accessible name. Explicit `aria-label` and `aria-labelledby` take precedence. Supply an explicit label for a custom icon without a tooltip/preset. Visible text labels remain unchanged. When using `asChild`, put the accessible name and disabled/loading handling on the child element.

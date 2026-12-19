@@ -86,6 +86,9 @@ Each has a `--{name}-foreground: #FFFFFF` companion for solid-bg-+-white-text co
 - `--radius-menu` / `rounded-menu` (13px = 8px item radius + 4px padding + 1px border) — container radius for menu-like surfaces with `p-1` and rounded items
 - `--border`, `--input` (stone-200 / stone-600); `--input-bg` (stone-100 / stone-800) — field surface for `Input`, `Textarea`, `SelectTrigger`, outline `Button`, `AttachmentInput` compact
 - `--ring` (panda-600 / panda-400), `--brand-text` (panda-700 / panda-300), `--muted-foreground` (stone-600 / stone-300)
+- `--card-border` (stone-300 / stone-500) — the `Card` frame (`border-card-border`)
+- `--track` (stone-200 / stone-600) — meter, slider and stepper tracks (`bg-track`); unlike `--border` it does not darken under `prefers-contrast: more`
+- Under `prefers-contrast: more`: `--border`, `--input`, `--card-border`, `--sidebar-border` → stone-500 / stone-400; `--muted-foreground` → stone-700 / stone-200
 - `--chart-{1..5}` for data viz palettes
 - Sidebar mirror tokens: `--sidebar-background`, `--sidebar-foreground`, `--sidebar-primary`, `--sidebar-accent`, `--sidebar-border`, `--sidebar-ring`
 
@@ -318,6 +321,8 @@ For **variant / tone / surface / size choices** within a chosen component (e.g. 
 - Always support dark mode via the `.dark` class (set on `<html>` or an ancestor) plus `dark:` Tailwind variants
 - All theme colors are CSS variables defined in `@pandaworks-sw/lucid-ui/styles.css` (stone neutrals + panda-blue accent + semantic success/info/warning/danger)
 - Color space: OKLCH for `bg-pattern-*` utilities; design tokens use HEX for portability
+- Pattern backgrounds: `bg-pattern-{dots,grid,cross,noise,stripes,danger,aurora*}` plus masks `bg-pattern-{fade-edges,fade-bottom,fade-right,spotlight}`. Decorative only; put pattern + mask on an `aria-hidden` layer because a mask also hides children. See [patterns.md](docs/patterns.md)
+- High contrast: `@media (prefers-contrast: more)` raises `--border`, `--input`, `--card-border` and `--sidebar-border` to ≥3:1 and darkens/lightens `--muted-foreground`. No opt-in needed
 - Icons: Lucide React (`lucide-react`)
 - Fonts: Inter (sans), Comfortaa (display), JetBrains Mono (mono) — load via Google Fonts in your `index.html`
 
@@ -353,6 +358,31 @@ Each entry contains:
 
 ### 2026-12-19
 
+- component: button
+  change: modified
+  breaking: false
+  details: `default` and `destructive` derive rest, hover and pressed from one base token (`--btn-base` = `--primary` / `--destructive-aa`) via `oklch(from var(--btn-base) …)` behind `@supports (color: oklch(from red calc(l - 0.1) c h))`. Rest: darker bottom half, 1px top highlight, 0.5px bottom edge. Hover: fill moves away from the label colour. Pressed: top darkens, edge moves to the top, existing 1px press-down kept. Fallback keeps `hover:bg-primary/90` and the flat destructive fill. Label contrast light default 15.2 → 16.6:1, dark default 11.9:1 all states, destructive 6.4 → 7.4:1 both themes. Disabled (opacity 40%) unchanged. `outline`, `secondary`, `ghost`, `link` unchanged.
+  action: None. Solid buttons look slightly different everywhere; remove any local hover overrides on default/destructive buttons so the derived states apply.
+- component: card
+  change: modified
+  breaking: false
+  details: Border now uses the `--card-border` token (`border-card-border`): stone-300 light (1.45:1 vs page, decorative), stone-500 dark (3.33:1). Under `prefers-contrast: more` it becomes stone-500 light (4.54:1 vs page) / stone-400 dark (6.1:1).
+  action: To change the card edge, override `--card-border` instead of adding a `border-*` class.
+- component: foundations
+  change: modified
+  breaking: false
+  details: `@media (prefers-contrast: more)` overrides `--border`, `--input`, `--card-border`, `--sidebar-border` (stone-500 light / stone-400 dark; ≥4.24:1 vs card, page and input surface) and `--muted-foreground` (stone-700 light 12.64:1 on card / stone-200 dark 9.39:1 on card). New `relative-color:` custom variant wraps classes in `@supports` for relative colour. `--control-edge` has no contrast-more override (already ≥4.24:1 everywhere). Unchecked Switch track (`bg-input`) under contrast more: 4.54–5.46:1 light / 3.27–4.34:1 dark vs surface; thumb vs track 4.54:1 light / 3.22–3.49:1 dark.
+  action: None. Only users with an OS high-contrast preference see the change.
+- component: meter-row, slider, stepper
+  change: modified
+  breaking: false
+  details: Tracks move from `bg-border` to `bg-track`. `--track` equals `--border` by default (no visual change) but stays light under `prefers-contrast: more`, keeping fill-vs-track at 11.91:1 light / 7.29:1 dark instead of 2.94 / 2.48.
+  action: For custom progress tracks, use `bg-track` instead of `bg-border`.
+- component: pattern-background
+  change: added
+  breaking: false
+  details: `bg-pattern-stripes`, `bg-pattern-danger` and masks `bg-pattern-fade-edges`, `bg-pattern-fade-bottom`, `bg-pattern-fade-right`, `bg-pattern-spotlight`, light and dark. Masks also hide children, so place pattern + mask on an `aria-hidden` layer. Text over danger stripes: muted 7.3:1 light / 5.98:1 dark; foreground 13.36:1 / 8.69:1. Muted over neutral stripes 6.47:1 / 8.68:1. See docs/patterns.md.
+  action: Use a decorative layer: `<div aria-hidden className="pointer-events-none absolute inset-0 bg-pattern-grid bg-pattern-fade-edges" />`.
 - component: checkbox, radio-group, switch, selectable-card
   change: fixed
   breaking: false

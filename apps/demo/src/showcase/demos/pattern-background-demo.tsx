@@ -1,4 +1,17 @@
+import { Button } from '@/components/ui/button';
+import { Card, CardAction, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { DemoSection } from '@/showcase/component-page';
+
+function MaskSwatch({ label, pattern, mask }: { label: string; pattern: string; mask: string }) {
+  return (
+    <div className="space-y-1.5">
+      <span className="text-xs font-medium text-muted-foreground">{label}</span>
+      <div className="relative h-40 overflow-hidden rounded-lg border bg-background">
+        <div aria-hidden className={`pointer-events-none absolute inset-0 ${pattern} ${mask}`} />
+      </div>
+    </div>
+  );
+}
 
 function PatternSwatch({ label, className }: { label: string; className: string }) {
   return (
@@ -29,6 +42,87 @@ export default function PatternBackgroundDemo() {
           <PatternSwatch label="bg-pattern-grid" className="bg-pattern-grid" />
           <PatternSwatch label="bg-pattern-cross" className="bg-pattern-cross" />
         </div>
+      </DemoSection>
+
+      <DemoSection
+        title="Stripes"
+        code={`<div className="bg-pattern-stripes" />
+<div className="bg-pattern-danger" />  {/* destructive token at low alpha */}`}
+      >
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <PatternSwatch label="bg-pattern-stripes" className="bg-pattern-stripes" />
+          <PatternSwatch label="bg-pattern-danger" className="bg-pattern-danger" />
+        </div>
+      </DemoSection>
+
+      <DemoSection
+        title="Masks"
+        code={`{/* A mask hides everything the element paints, children included,
+   so put pattern + mask on an aria-hidden layer behind the content. */}
+<div className="relative">
+  <div aria-hidden className="pointer-events-none absolute inset-0 bg-pattern-grid bg-pattern-fade-edges" />
+  <div className="relative">…content…</div>
+</div>
+
+bg-pattern-fade-edges   // fades out on all four sides
+bg-pattern-fade-bottom  // solid at the top, gone at the bottom
+bg-pattern-fade-right   // strongest on the left, gone before the right edge
+bg-pattern-spotlight    // radial; move it with [--pattern-spotlight-at:top]`}
+      >
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <MaskSwatch label="bg-pattern-fade-edges" pattern="bg-pattern-grid" mask="bg-pattern-fade-edges" />
+          <MaskSwatch label="bg-pattern-fade-bottom" pattern="bg-pattern-dots" mask="bg-pattern-fade-bottom" />
+          <MaskSwatch label="bg-pattern-fade-right" pattern="bg-pattern-stripes" mask="bg-pattern-fade-right" />
+          <MaskSwatch label="bg-pattern-spotlight" pattern="bg-pattern-cross" mask="bg-pattern-spotlight" />
+        </div>
+      </DemoSection>
+
+      <DemoSection
+        title="Hero grid faded at the edges"
+        code={`<section className="relative overflow-hidden rounded-lg border bg-background">
+  <div aria-hidden className="pointer-events-none absolute inset-0 bg-pattern-grid bg-pattern-fade-edges" />
+  <div className="relative …">
+    <h2 className="text-display-md">Everything your people need</h2>
+    <p className="text-muted-foreground">…</p>
+  </div>
+</section>`}
+      >
+        <section className="relative overflow-hidden rounded-lg border bg-background">
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-pattern-grid bg-pattern-fade-edges" />
+          <div className="relative flex flex-col items-center gap-3 px-6 py-16 text-center">
+            <h2 className="text-display-md">Everything your people need</h2>
+            <p className="max-w-md text-sm text-muted-foreground">
+              The grid fades out toward every edge, so the section melts into the page instead of ending on a hard line.
+              Text keeps its normal contrast: the lines are 6% alpha.
+            </p>
+            <Button>Get started</Button>
+          </div>
+        </section>
+      </DemoSection>
+
+      <DemoSection
+        title="Danger zone"
+        code={`<Card className="relative overflow-hidden">
+  <div aria-hidden className="pointer-events-none absolute inset-0 bg-pattern-danger bg-pattern-fade-right" />
+  <CardHeader className="relative">
+    <CardTitle>Danger zone</CardTitle>
+    <CardDescription>…</CardDescription>
+    <CardAction><Button action="delete">Delete workspace</Button></CardAction>
+  </CardHeader>
+</Card>`}
+      >
+        <Card className="relative overflow-hidden">
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-pattern-danger bg-pattern-fade-right" />
+          <CardHeader className="relative">
+            <CardTitle>Danger zone</CardTitle>
+            <CardDescription>
+              Deleting the workspace removes every employee record, document and audit log. This cannot be undone.
+            </CardDescription>
+            <CardAction>
+              <Button action="delete">Delete workspace</Button>
+            </CardAction>
+          </CardHeader>
+        </Card>
       </DemoSection>
 
       <DemoSection title="Noise Texture">
