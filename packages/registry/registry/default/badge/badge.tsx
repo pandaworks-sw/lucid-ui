@@ -28,9 +28,14 @@ const badgeVariants = cva(
         'outline-info': 'border-info-soft-fg text-info-soft-fg',
         'outline-destructive': 'border-destructive-soft-fg text-destructive-soft-fg',
       },
+      // Concentric start padding when a leading dot/icon is present:
+      // start inset = (pill height - glyph size) / 2 - border (1px).
+      //   default (24px tall): icon 14px -> 4px (ps-1), dot 6px -> 8px (ps-2)
+      //   xs (20px tall):      icon 12px -> 3px,        dot 6px -> 6px (= px-1.5, unchanged)
+      // Text-only badges keep their symmetric px.
       size: {
-        default: 'px-2.5 py-0.5 text-xs [&_svg]:size-3.5',
-        xs: 'h-5 px-1.5 text-[11px] leading-none [&_svg]:size-3',
+        default: 'px-2.5 py-0.5 text-xs [&_svg]:size-3.5 data-[lead=icon]:ps-1 data-[lead=dot]:ps-2',
+        xs: 'h-5 px-1.5 text-[11px] leading-none [&_svg]:size-3 data-[lead=icon]:ps-[3px]',
       },
     },
     defaultVariants: {
@@ -77,8 +82,10 @@ export interface BadgeProps extends HTMLAttributes<HTMLDivElement>, VariantProps
 function Badge({ className, variant, size, children, tooltipText, dot, icon: Icon, ...props }: BadgeProps) {
   const label = tooltipText ?? (typeof children === 'string' ? children : undefined);
 
+  const lead = dot ? 'dot' : Icon ? 'icon' : undefined;
+
   const badge = (
-    <div data-slot="badge" className={cn(badgeVariants({ variant, size }), className)} {...props}>
+    <div data-slot="badge" data-lead={lead} className={cn(badgeVariants({ variant, size }), className)} {...props}>
       {dot && <span aria-hidden className={cn(dotVariants({ variant }))} />}
       {Icon && <Icon aria-hidden className="shrink-0" />}
       {children}

@@ -461,8 +461,9 @@ function FilterChip({
 
   return (
     <div className={chipBase}>
-      {/* Segment 1: Remove + Label */}
-      <button type="button" className={cn(segmentInteractive, 'rounded-l-full pl-2')} onClick={onRemove}>
+      {/* Segment 1: Remove + Label. End segments use concentric padding:
+          (chip height 27px - icon 12px) / 2 - border 1px = 6.5px. */}
+      <button type="button" className={cn(segmentInteractive, 'rounded-l-full pl-[6.5px]')} onClick={onRemove}>
         <X className="h-3 w-3" />
         <span className="font-medium">{field.label}</span>
       </button>
@@ -489,7 +490,7 @@ function FilterChip({
             type="button"
             className={cn(
               segmentInteractive,
-              'rounded-r-full pr-2',
+              'rounded-r-full pr-[6.5px]',
               (operators || !isPending) && 'border-l border-dashed',
               borderColor
             )}

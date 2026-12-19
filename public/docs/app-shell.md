@@ -141,3 +141,12 @@ function ProjectsShell() {
 ```
 
 Dependencies: sidebar, button, separator, sheet, tooltip, dropdown-menu, collapsible, avatar
+
+## Menu hit area (no dead gaps)
+
+Sidebar menu items sit 2px apart (`SidebarMenu` `gap-0.5`); sub-menu items 4px apart (`SidebarMenuSub` `gap-1`). Every `SidebarMenuButton` / `SidebarMenuSubButton` after the first in its list extends an invisible `::before` hit area over the gap above it, so hovering or clicking between two items hovers and activates the lower item instead of falling through to the list. The drilldown back row covers the 2px below it the same way.
+
+- Buttons clip horizontally only (`overflow-x-clip`), so labels still truncate while the hit area can reach above the button.
+- The active indicator, icon-collapsed mode, tooltips, drilldown, focus rings and keyboard order are unchanged — the hit area is a pseudo-element, not a new focusable node.
+- The first item in each list, and the `py-0.5` padding above the first sub-item, are not covered.
+- `SidebarMenuSubButton` nudges itself 1px left with `-left-px` (previously `-translate-x-px`): a transform on an `overflow-x-clip` box makes Chromium clip hit-testing on both axes, which would swallow the hit area.

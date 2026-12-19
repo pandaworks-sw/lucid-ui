@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 
 import { AppShell } from '@/components/ui/app-shell';
-import type { NavItem, SidebarPanel } from '@/components/ui/app-shell';
+import type { NavItem, NavLinkItem, SidebarPanel } from '@/components/ui/app-shell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SearchInput } from '@/components/ui/search-input';
@@ -54,6 +54,7 @@ const DRILLDOWN_NAV: NavItem[] = [
       },
     ],
   },
+  // Separators keep valid list structure for assistive technology.
   { type: 'separator' },
   { label: 'Docs', href: '#/docs', icon: FileText },
   { label: 'Help', href: '#/help', icon: HelpCircle },
@@ -122,6 +123,101 @@ const STATUS_BADGE: Record<ProjectStatus, { label: string; variant: 'info' | 'su
   done: { label: 'Done', variant: 'success' },
   archived: { label: 'Archived', variant: 'muted' },
 };
+
+const HIT_AREA_CODE = `// Nothing to configure — every SidebarMenuButton / SidebarMenuSubButton
+// (and AppShell's nav, accordion or drilldown) now owns the gap above it.
+// Hovering or clicking between two items hits the lower item, so the
+// pointer never "falls through" the 2px (top level) / 4px (sub-menu) gap.
+<AppShell
+  navigation={[
+    { label: "Dashboard", href: "/", icon: LayoutDashboard },
+    {
+      label: "Workspace",
+      href: "/workspace",
+      icon: FolderKanban,
+      items: [
+        { label: "Projects", href: "/workspace/projects", active: true },
+        { label: "Tasks", href: "/workspace/tasks" },
+        { label: "Calendar", href: "/workspace/calendar" },
+      ],
+    },
+    { label: "Reports", href: "/reports", icon: BarChart3 },
+  ]}
+/>`;
+
+/**
+ * Accordion-mode shell used to show the gap hit-area: move the pointer slowly
+ * down the list — hover never drops out between items, and a click in a gap
+ * activates the item below it.
+ */
+function GapHitAreaShowcase() {
+  const [activeHref, setActiveHref] = useState('#/hit/workspace/projects');
+
+  const NavLink = useCallback(
+    ({
+      href,
+      children,
+      onClick,
+      ...props
+    }: {
+      href: string;
+      children: ReactNode;
+      onClick?: (event: ReactMouseEvent<HTMLAnchorElement>) => void;
+    }) => (
+      <a
+        href={href}
+        onClick={(event) => {
+          event.preventDefault();
+          onClick?.(event);
+          setActiveHref(href);
+        }}
+        {...props}
+      >
+        {children}
+      </a>
+    ),
+    []
+  );
+
+  const link = (label: string, href: string, icon?: NavLinkItem['icon']): NavLinkItem => ({
+    label,
+    href,
+    icon,
+    active: activeHref === href,
+  });
+
+  const navigation: NavItem[] = [
+    link('Dashboard', '#/hit/dashboard', LayoutDashboard),
+    {
+      label: 'Workspace',
+      href: '#/hit/workspace',
+      icon: FolderKanban,
+      items: [
+        link('Projects', '#/hit/workspace/projects'),
+        link('Tasks', '#/hit/workspace/tasks'),
+        link('Calendar', '#/hit/workspace/calendar'),
+      ],
+    },
+    link('Reports', '#/hit/reports', BarChart3),
+    link('Team', '#/hit/team', Users),
+  ];
+
+  return (
+    <AppShell
+      branding={{ name: 'Acme Inc', subtitle: 'Gap hit-area', href: '#' }}
+      navigation={navigation}
+      linkComponent={NavLink}
+      variant="sidebar"
+      maxWidth="none"
+      user={{ name: 'Sara Lee', email: 'sara@acme.com', actions: [{ label: 'Sign out' }] }}
+      header={<span className="text-sm font-medium">Gap hit-area</span>}
+    >
+      <div className="flex h-full items-center justify-center rounded-lg border border-dashed bg-muted/30 p-8 text-center text-sm text-muted-foreground">
+        Active: <strong className="mx-1 text-foreground">{activeHref.replace('#/hit/', '')}</strong>
+      </div>
+    </AppShell>
+  );
+}
 
 /**
  * Live example of the contextual sidebar. Clicking "Projects" in the nav slides
@@ -467,6 +563,20 @@ import { Users, LayoutDashboard } from "lucide-react"
               Designed for the expanded sidebar — in icon-collapsed mode the panel body is hidden and only the back
               affordance remains, so keep the sidebar open while a panel is active.
             </p>
+          </div>
+        </div>
+      </DemoSection>
+
+      <DemoSection title="Gap-free menu hit area" code={HIT_AREA_CODE}>
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Sidebar menu items sit 2px apart (sub-menu items 4px). Each item after the first extends an invisible hit
+            area over the gap above it, so sweeping the pointer down the list keeps a hover state the whole way and a
+            click that lands in a gap activates the item below. The active indicator, icon-collapsed mode, tooltips,
+            drilldown, focus rings and keyboard order are unchanged. Try it on the sub-items under Workspace.
+          </p>
+          <div className="relative h-[420px] w-full overflow-hidden rounded-xl border [transform:translateZ(0)] [&_[data-slot=sidebar-container]]:h-full [&_[data-slot=sidebar-wrapper]]:min-h-full">
+            <GapHitAreaShowcase />
           </div>
         </div>
       </DemoSection>

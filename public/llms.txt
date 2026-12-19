@@ -58,7 +58,7 @@ All tokens live in [packages/registry/src/styles.css](../packages/registry/src/s
 
 **Stone scale (cool neutrals)** — `--stone-50` `#F7F9FB` → `--stone-950` `#080B0E` (50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 900, 950). Tailwind utilities: `bg-stone-{50…950}`, `text-stone-*`, `border-stone-*`. Use directly only when you need a specific neutral step; for app surfaces prefer the semantic theme tokens.
 
-**Panda blue (brand accent)** — `--panda-50` `#E7F7FD` → `--panda-900` `#08323F` (50, 100, 200, 300, 400, 500, 600, 700, 800, 900). `--brand` and `--ring` resolve to `--panda-400` `#20B0E0`.
+**Panda blue (brand accent)** — `--panda-50` `#E7F7FD` → `--panda-900` `#08323F` (50, 100, 200, 300, 400, 500, 600, 700, 800, 900). `--brand` remains `--panda-400` `#20B0E0`. `--brand-text` uses panda-700 in light and panda-300 in dark. `--ring` uses panda-600 in light and panda-400 in dark.
 
 **Semantic chroma (non-text fills)** — used for meter bars, status dots, chart fills, icon glyphs:
 - `--success` `#4F8A52`
@@ -82,8 +82,10 @@ Each has a `--{name}-foreground: #FFFFFF` companion for solid-bg-+-white-text co
 - `--primary` (stone-800 / stone-150), `--secondary` (stone-100 / stone-700)
 - `--muted` (stone-100 / stone-700), `--accent` (stone-150 / stone-600)
 - `--brand` (panda-400, both modes), `--destructive` (chroma --danger, both modes)
+- `--control-edge` (stone-500 / stone-400) — unchecked edge of Checkbox, RadioGroup, Switch track and SelectableCard indicator; ≥4.2:1 on every card/page/input-bg surface in both themes
+- `--radius-menu` / `rounded-menu` (13px = 8px item radius + 4px padding + 1px border) — container radius for menu-like surfaces with `p-1` and rounded items
 - `--border`, `--input` (stone-200 / stone-600); `--input-bg` (stone-100 / stone-800) — field surface for `Input`, `Textarea`, `SelectTrigger`, outline `Button`, `AttachmentInput` compact
-- `--ring` (panda-400, both modes)
+- `--ring` (panda-600 / panda-400), `--brand-text` (panda-700 / panda-300), `--muted-foreground` (stone-600 / stone-300)
 - `--chart-{1..5}` for data viz palettes
 - Sidebar mirror tokens: `--sidebar-background`, `--sidebar-foreground`, `--sidebar-primary`, `--sidebar-accent`, `--sidebar-border`, `--sidebar-ring`
 
@@ -348,6 +350,63 @@ Each entry contains:
 - **details**: concise description of the change
 
 ---
+
+### 2026-12-19
+
+- component: checkbox, radio-group, switch, selectable-card
+  change: fixed
+  breaking: false
+  details: Unchecked edges use the new --control-edge token (light stone-500, dark stone-400). Ratios — light: 5.46:1 white card, 4.54:1 stone-150 page, 4.89:1 stone-100 input-bg; dark: 4.24:1 stone-700 card, 5.37:1 stone-800, 6.10:1 stone-900 (3.81/4.55/5.12:1 against the dark checkbox fill). Previously 1.12–1.35:1 light and 1.44–2.08:1 dark. --input and text-field borders are unchanged.
+  action: None. Remove any local border-color overrides added to make unchecked controls visible.
+- component: dropdown-menu, select, command, popover, split-button, tag-input, app-shell
+  change: changed
+  breaking: false
+  details: Menu containers use rounded-menu (--radius-menu, 13px = 8px item radius + 4px padding + 1px border). Command draws its own border, bg-popover and shadow-md, dropped automatically inside PopoverContent; PopoverContent containing a Command becomes rounded-menu. cn() merges rounded-menu with other rounded-* classes.
+  action: Remove `rounded-lg border shadow-md` from standalone <Command> usages. Use rounded-menu for any custom p-1 menu container with rounded-sm items.
+- component: app-shell
+  change: fixed
+  breaking: false
+  details: Sidebar menu items (2px gap) and sub-items (4px gap) extend their hit area over the gap above with a ::before, so hover and click never fall into a dead gap. Sub-buttons use relative -left-px instead of -translate-x-px (same position; avoids a Chromium hit-test clip with overflow-x-clip).
+  action: None.
+- component: badge, stat-card, multi-stat-card, tag-input, filter-bar
+  change: changed
+  breaking: false
+  details: Pills with a leading icon or dot get concentric start padding ((height − glyph)/2). Badge default icon 5px, dot 9px; Badge xs icon 4px. Badge root carries data-lead="icon|dot". StatCard/MultiStatCard delta badges pass the trend icon via `icon`. TagInput chip remove button sits 4px from the end. FilterBar chip ends inset icons 7.5px. Text-only pills unchanged.
+  action: Pass leading icons to Badge via the `icon` prop rather than as a child so the padding applies.
+
+### 2026-09-08
+
+- component: foundations
+  change: changed
+  breaking: false
+  details: Body scale is now xs 12px, sm 14px, base 16px, md 17px, lg 18px. Dark supporting text uses stone-300 (7.23:1 on card). Brand text uses panda-700 light / panda-300 dark. Light focus ring uses panda-600 (4.09:1 on page). The chroma brand token stays unchanged.
+  action: Recheck tightly packed layouts; use brand-text for action text and brand for decorative fills.
+- component: page-header
+  change: changed
+  breaking: false
+  details: 24px page title, shrinking title column, and wrapping action group.
+  action: No API migration. Avoid duplicate primary create actions.
+- component: stat-card
+  change: changed
+  breaking: false
+  details: Short headline metrics use text-3xl. Hint and trend wrap; long-value sizing still adapts.
+  action: No API migration; check dense grids after upgrade.
+
+- component: button
+  change: fixed
+  breaking: false
+  details: Native icon-only buttons fall back to tooltip/action accessible names. Explicit labels win. Loading sets aria-busy; spinner respects reduced motion. asChild retains child-owned semantics.
+  action: Keep explicit contextual aria-label values. Label custom icons without tooltip/action and slotted child elements.
+- component: animated-number
+  change: fixed
+  breaking: false
+  details: Reduced motion and non-positive durations settle immediately; interrupted animation resumes from the displayed value.
+  action: No migration needed.
+- component: tooling
+  change: added
+  breaking: false
+  details: Component regression tests with V8 coverage and pre-publish quality checks.
+  action: Run pnpm test and pnpm test:ui-audit before release.
 
 ### 2026-08-02
 
@@ -1543,3 +1602,5 @@ Each entry contains:
 - action:
   - Upgrade `@pandaworks-sw/ui`
   - No code changes required in consuming projects
+
+Accessibility: AvatarFallback uses darker generated hues for white initials. MeterRow uses its visible label as the progressbar accessible name; use aria-label or aria-labelledby to override it. Bare bars default to “Progress”; provide a contextual name when several bars are shown.

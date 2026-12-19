@@ -4,6 +4,39 @@ All notable changes to this repository are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2026-12-19
+
+### Fixed
+
+- Checkbox, RadioGroup, Switch (unchecked track) and SelectableCard indicators: unchecked edges use the new `--control-edge` token (light stone-500, dark stone-400) instead of `--border`/`--input`. Measured against the surfaces these controls sit on — light: 5.46:1 on white card, 4.54:1 on the stone-150 page, 4.89:1 on stone-100 input-bg; dark: 4.24:1 on stone-700 card, 5.37:1 on stone-800 input-bg, 6.10:1 on the stone-900 page (3.81 / 4.55 / 5.12:1 against the dark checkbox fill). Previously 1.12–1.35:1 (light, stone-200) and 1.44–2.08:1 (dark, stone-600), below the WCAG 1.4.11 3:1 minimum. Text-field borders (`--input`) are unchanged.
+- AppShell sidebar: the 2px gap between top-level menu items and the 4px gap between sub-items no longer drop hover or swallow clicks. Each item after the first extends its hit area over the gap above it with a `::before`, so pointer movement and clicks across the list always land on an item. Active indicator, collapsed icon mode, tooltips, drilldown, focus rings and keyboard order are unchanged. Sub-buttons now offset with `relative -left-px` instead of `-translate-x-px` (same visual position).
+
+### Changed
+
+- Menu surfaces use concentric corners: container radius = item radius + padding + border (8px + 4px + 1px = 13px), shipped as the `--radius-menu` token / `rounded-menu` utility. Applies to DropdownMenu content and sub-content, Select content, Command, the SplitButton menu, TagInput suggestions, the AppShell user menu, and Popover content that wraps a Command. Command now draws its own border, background and shadow (dropped automatically inside a Popover), so demos no longer add `rounded-lg border shadow-md`.
+- Pills with a leading glyph use concentric start padding: (pill height − glyph size) / 2. Badge default with `icon` → 5px, with `dot` → 9px glyph inset; Badge xs with `icon` → 4px. StatCard and MultiStatCard delta badges pass the trend icon through `icon`. TagInput chips put the remove button 4px from the end; FilterBar chip segments inset their icons 7.5px. Text-only pills are unchanged.
+- `cn()` now knows the `rounded-menu` class, so `className="rounded-lg"` overrides it cleanly.
+
+## 2026-09-08
+
+### Fixed
+
+- AvatarFallback: darker generated fills improve white initial contrast. MeterRow: progress bars use visible or explicit accessible names. AppShell: separators preserve valid navigation list structure.
+- Responsive projects: sorting remains available for hidden columns; view toggles no longer reference missing tab panels.
+
+- Button: native icon-only controls use tooltip/action labels as accessible-name fallbacks, preserve explicit labels, and expose loading as `aria-busy`. Spinner animation respects reduced motion. Slotted child composition is unchanged.
+- AnimatedNumber: respect reduced motion, settle immediately for non-positive duration, and start interrupted animations from the displayed value.
+
+### Changed
+
+- PageHeader: 24px Comfortaa title and wrapping title/actions; StatCard: larger short metrics, more readable labels, and wrapping hints/trends.
+- Typography: xs 12px, sm 14px, base 16px, md 17px, lg 18px. Dark muted text now uses stone-300 (7.23:1 on card). New brand-text token separates readable action text from chroma fills; light focus ring uses panda-600 (4.09:1 on the page). Existing palette and APIs remain available; dense consumer layouts should be checked after upgrading.
+- Pure showcase: one contextual create action, responsive project columns with visible row actions, and clearer dashboard project summaries.
+
+### Added
+
+- Executable component regression tests with V8 coverage, and build/test/browser gates before package publishing.
+
 ## 2026-08-02
 
 ### Fixed

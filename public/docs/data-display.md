@@ -63,14 +63,25 @@ Sizes (`size` prop):
 
 ```tsx
 <Badge size="xs" variant="muted">Admin</Badge>
-<Badge size="xs" variant="warning"><Clock className="size-3" />SLA Today</Badge>
+<Badge size="xs" variant="warning" icon={Clock}>SLA Today</Badge>
 ```
+
+**Concentric start padding.** When a leading `dot` or `icon` is present, the badge tightens its start padding so the glyph sits concentric in the pill end — start inset = (pill height − glyph size) / 2:
+
+| size | leading | start padding (inside 1px border) | glyph inset from edge |
+|------|---------|-------------------|------|
+| `default` (24px) | `icon` (14px) | 4px (`ps-1`) | 5px |
+| `default` (24px) | `dot` (6px) | 8px (`ps-2`) | 9px |
+| `xs` (20px) | `icon` (12px) | 3px | 4px |
+| `xs` (20px) | `dot` (6px) | 6px (unchanged) | 7px |
+
+Text-only badges keep their symmetric padding. Pass glyphs through the `dot` / `icon` props rather than as children — a child `<svg>` does not trigger the concentric padding.
 
 Props:
 - `variant?: "default" | "secondary" | "destructive" | "outline" | "success" | "warning" | "info" | "muted" | "outline-primary" | "outline-secondary" | "outline-muted" | "outline-success" | "outline-warning" | "outline-info" | "outline-destructive"`
 - `size?: "default" | "xs"` — controls height, padding, and text size; defaults to `default`
 - `dot?: boolean` — render a leading status dot tinted to match the variant
-- `icon?: ElementType` — leading icon (any Lucide icon or component); sized to match the badge automatically
+- `icon?: ElementType` — leading icon (any Lucide icon or component); sized to match the badge automatically and padded concentrically
 - `tooltipText?: string` — override the auto-tooltip text (defaults to the children text content when truncated)
 
 When the children text is a string, Badge wraps the chip in a Tooltip automatically so long labels stay readable when truncated.
@@ -467,11 +478,11 @@ Props:
 - `formatter?: (value: number) => string` — custom number formatter. Numeric values only; overrides `decimals` / `prefix` / `suffix`.
 - `hint?: ReactNode` — text below the value.
 - `delta?: string` — trend chip text (e.g. `"+12%"`).
-- `deltaTone?: "up" | "down" | "flat"` — controls the trend chip's tone. `"up"` → success, `"down"` → destructive, `"flat"` → muted. Defaults to `"up"`.
+- `deltaTone?: "up" | "down" | "flat"` — controls the trend chip's tone. `"up"` → success, `"down"` → destructive, `"flat"` → muted. Defaults to `"up"`. The trend arrow is passed through the Badge `icon` prop, so it gets concentric start padding (shared by `MultiStatCard`).
 
-`StatCard` ships at a single SaaS-density size — tight padding (`px-4`), `text-xs` label, `size-3.5` icon, and a `text-xl` headline number — so multiple tiles fit comfortably on a dashboard without dominating the page. Don't override these via `className` to "go bigger"; if you need a hero number, use a plain `Card` with custom typography.
+`StatCard` uses a 14px label and a 30px short-value headline with comfortable padding (`px-5`). Hints and trend chips wrap on narrow cards. Keep the same shared component rather than overriding its typography in each app.
 
-The headline class auto-shrinks based on the rendered value length so long values still fit inside the tile: `≤10 chars → text-xl`, `≤16 → text-lg`, `≤24 → text-base`, `>24 → text-sm`. Length is computed from the string for string values, from `formatter(value)` when a formatter is provided, and from `prefix + integer digits + decimals + suffix` otherwise. The shrink is purely length-based (no measurement) — it's predictable and adds zero runtime cost, but it's a heuristic, so a wide character at a boundary may still clip in extreme cases.
+The headline auto-shrinks by rendered length: `≤10 chars → text-3xl`, `≤16 → text-lg`, `≤24 → text-base`, `>24 → text-sm`. Long values can break across lines. String, numeric, prefix/suffix, and formatter APIs are unchanged.
 
 ## MultiStatCard
 
@@ -588,7 +599,7 @@ import { AnimatedNumber } from "@/components/ui/animated-number"
 
 Props:
 - `value: number` -- Target value to animate to
-- `duration?: number` -- Animation duration in ms (default: 500)
+- `duration?: number` -- Animation duration in ms (default: 500). Zero/negative values settle immediately. The system reduced-motion preference disables animation, including when enabled mid-animation.
 - `suffix?: string` -- Text appended after the number (e.g., "%", "pts")
 - `prefix?: string` -- Text prepended before the number (e.g., "$", "RM")
 - `decimals?: number` -- Number of decimal places (default: 0)
@@ -654,3 +665,5 @@ Props:
 - `delayDuration?: number` -- Tooltip open delay in ms (default: 200)
 - `disableTooltip?: boolean` -- Skip the tooltip even when truncated (default: false)
 - Forwards all other `HTMLAttributes<HTMLSpanElement>` to the inner `<span>`
+
+Accessibility: AvatarFallback uses darker generated hues for white initials. MeterRow uses its visible label as the progressbar accessible name; use aria-label or aria-labelledby to override it. Bare bars default to “Progress”; provide a contextual name when several bars are shown.

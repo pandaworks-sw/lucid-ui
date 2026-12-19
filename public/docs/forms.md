@@ -148,6 +148,8 @@ import { Label } from "@/components/ui/label"
 </div>
 ```
 
+The unchecked box border uses the `--control-edge` token (stone-500 light / stone-400 dark), which clears the 3:1 non-text minimum (WCAG 1.4.11) on `--card`, `--background` and `--input-bg` in both themes. Text-field borders (`--input`) are unchanged.
+
 ## RadioGroup
 
 Mutually exclusive radio options.
@@ -168,6 +170,8 @@ import { Label } from "@/components/ui/label"
 </RadioGroup>
 ```
 
+The unchecked radio ring uses the `--control-edge` token (stone-500 light / stone-400 dark), which clears the 3:1 non-text minimum (WCAG 1.4.11) on `--card`, `--background` and `--input-bg` in both themes. Text-field borders (`--input`) are unchanged.
+
 ## Switch
 
 Toggle switch for boolean on/off states.
@@ -181,6 +185,8 @@ import { Label } from "@/components/ui/label"
   <Label htmlFor="notifications">Enable notifications</Label>
 </div>
 ```
+
+The unchecked track carries a 1px border in the `--control-edge` token (stone-500 light / stone-400 dark), which clears the 3:1 non-text minimum (WCAG 1.4.11) on `--card`, `--background` and `--input-bg` in both themes. Text-field borders (`--input`) are unchanged.
 
 ## Select
 
@@ -203,6 +209,8 @@ import {
   </SelectContent>
 </Select>
 ```
+
+`SelectContent` uses the `rounded-menu` radius (13px = 8px item radius + 4px `p-1` padding + 1px border), so the highlighted item is concentric with the panel corner.
 
 ## DatePicker
 
@@ -290,3 +298,5 @@ Sizing:
 | Marketing-style plan/tier picker, hero pricing page | `lg` |
 
 All cards in the same `SelectableCardGroup` must share one size.
+
+The unselected radio / checkbox indicator uses the `--control-edge` token (≥ 3:1 against the card in both themes).

@@ -19,3 +19,5 @@ import {
 
 Variants: `default`, `secondary`, `outline`, `destructive`, `ghost`
 Sizes: `sm`, `default`, `lg`
+
+The menu panel uses the `rounded-menu` radius (13px = 8px item radius + 4px padding + 1px border), so item highlights sit concentric in the panel corners.

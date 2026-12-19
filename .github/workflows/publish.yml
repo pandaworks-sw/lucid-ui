@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -19,14 +19,17 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: pnpm
           registry-url: https://npm.pkg.github.com
           scope: '@pandaworks-sw'
 
       - run: pnpm install --frozen-lockfile
 
-      - run: pnpm --filter @pandaworks-sw/lucid-ui build
+      - run: pnpm build
+      - run: pnpm test
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:ui-audit
 
       - name: Publish @pandaworks-sw/lucid-ui
         working-directory: packages/registry

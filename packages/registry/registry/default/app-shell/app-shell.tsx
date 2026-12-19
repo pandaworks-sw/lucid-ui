@@ -118,7 +118,9 @@ function NavItemCollapsible({
           <SidebarMenuSub>
             {item.items?.map((sub: NavItem, index: number) =>
               sub.type === 'separator' ? (
-                <SidebarSeparator key={`sep-${index}`} className="my-1" />
+                <li key={`sep-${index}`}>
+                  <SidebarSeparator className="my-1" />
+                </li>
               ) : (
                 <SidebarMenuSubItem key={sub.href}>
                   <SidebarMenuSubButton asChild isActive={sub.active}>
@@ -239,7 +241,7 @@ function NavItemDrilldown({
               <button
                 type="button"
                 onClick={back}
-                className="mb-0.5 flex w-full items-center gap-2 overflow-hidden rounded-md px-2 py-1.5 text-left text-xs font-medium text-sidebar-foreground/70 outline-hidden ring-sidebar-ring transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2"
+                className="relative mb-0.5 flex w-full items-center gap-2 overflow-x-clip rounded-md px-2 py-1.5 after:absolute after:inset-x-0 after:top-full after:h-0.5 text-left text-xs font-medium text-sidebar-foreground/70 outline-hidden ring-sidebar-ring transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2"
               >
                 <ChevronLeft className="size-4 shrink-0" />
                 <span className="truncate group-data-[collapsible=icon]:hidden">{level.label}</span>
@@ -248,7 +250,11 @@ function NavItemDrilldown({
             <SidebarMenu>
               {level.items.map((item: NavItem, index: number) => {
                 if (item.type === 'separator') {
-                  return <SidebarSeparator key={`sep-${index}`} className="my-1" />;
+                  return (
+                    <li key={`sep-${index}`}>
+                      <SidebarSeparator className="my-1" />
+                    </li>
+                  );
                 }
                 if (isNavGroup(item)) {
                   return (
@@ -427,7 +433,7 @@ function UserMenu({
         </SidebarMenuButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent
-        className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg"
+        className="w-[--radix-dropdown-menu-trigger-width] min-w-56"
         side="bottom"
         align="end"
         sideOffset={4}
@@ -525,7 +531,9 @@ function AppShell({
           <SidebarMenu>
             {navigation.map((item: NavItem, index: number) =>
               item.type === 'separator' ? (
-                <SidebarSeparator key={`sep-${index}`} className="my-1" />
+                <li key={`sep-${index}`}>
+                  <SidebarSeparator className="my-1" />
+                </li>
               ) : item.items && item.items.length > 0 ? (
                 <NavItemCollapsible key={item.href} item={item} linkComponent={Link} />
               ) : (

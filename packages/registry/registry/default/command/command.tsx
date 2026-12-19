@@ -9,7 +9,10 @@ const Command = forwardRef<ElementRef<typeof CommandPrimitive>, ComponentPropsWi
     <CommandPrimitive
       ref={ref}
       className={cn(
-        'flex h-full w-full flex-col overflow-hidden rounded-md border border-border/70 bg-popover text-popover-foreground shadow-md',
+        // Concentric with its rounded-sm items (group p-1 + 1px border). Inside a
+        // PopoverContent the popover already draws the frame, so the Command drops
+        // its own border and shadow instead of doubling them.
+        'flex h-full w-full flex-col overflow-hidden rounded-menu border border-border/70 bg-popover text-popover-foreground shadow-md in-data-[slot=popover-content]:border-0 in-data-[slot=popover-content]:shadow-none',
         className
       )}
       {...props}
