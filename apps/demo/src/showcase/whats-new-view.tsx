@@ -12,7 +12,7 @@ interface WhatsNewEntry {
 
 const ENTRIES: WhatsNewEntry[] = [
   {
-    date: '2026-12-20',
+    date: '2026-12-21',
     componentName: 'toggle-group',
     title: 'ToggleGroup items fit their labels',
     summary:
@@ -20,7 +20,7 @@ const ENTRIES: WhatsNewEntry[] = [
     kind: 'fixed',
   },
   {
-    date: '2026-12-20',
+    date: '2026-12-21',
     componentName: 'command',
     title: 'Command has a single frame inside Modal, Dialog and Sheet',
     summary:
@@ -28,7 +28,7 @@ const ENTRIES: WhatsNewEntry[] = [
     kind: 'fixed',
   },
   {
-    date: '2026-12-20',
+    date: '2026-12-21',
     componentName: 'button',
     title: 'Button and SplitButton success variant',
     summary:
@@ -36,7 +36,7 @@ const ENTRIES: WhatsNewEntry[] = [
     kind: 'added',
   },
   {
-    date: '2026-12-20',
+    date: '2026-12-21',
     componentName: 'button',
     title: 'Outline buttons reach 3:1 on every surface',
     summary:

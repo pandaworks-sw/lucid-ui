@@ -359,7 +359,7 @@ Each entry contains:
 
 ---
 
-### 2026-12-20
+### 2026-12-21
 
 - component: toggle-group
   change: fixed
@@ -386,6 +386,9 @@ Each entry contains:
   breaking: false
   details: The `outline` border uses `--field-edge` instead of `--border` (`border-field-edge`). Light #79858f: 3.77:1 on card, 3.14:1 on page, 3.38:1 on input-bg (its own fill). Dark #75818b: 3.17:1 on card, 4.56:1 on page, 4.02:1 on input-bg. Was 1.12–1.35:1 light and 1.44–2.08:1 dark. Applies wherever `buttonVariants({ variant: 'outline' })` is used: the active Pagination page, AlertDialogCancel, the `edit` / `cancel` / `export` / `import` / `duplicate` / `print` presets, the DatePicker / DateRangePicker / SelectPicker triggers and FilterBar's add button. SplitButton `outline` now matches Button's outline (`bg-input-bg`, `hover:bg-muted`; was `bg-background`, `hover:bg-accent`, `border-input`) and the `ghost` divider uses `--field-edge`.
   action: None required. Outline buttons get a visibly darker edge in both themes. Remove local `border-*` overrides added to make outline buttons visible.
+
+### 2026-12-20
+
 - component: input, textarea, select, tag-input, date-picker, date-range-picker, select-picker, calendar, attachment-input, rich-text-editor
   change: fixed
   breaking: false
