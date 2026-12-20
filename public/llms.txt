@@ -75,6 +75,8 @@ Each has a `--{name}-foreground: #FFFFFF` companion for solid-bg-+-white-text co
 - `--warning-soft-fg` (light `#8B550D` / dark `#F0C47A`) — light 4.55:1 on the page tint, 5.37:1 on white / dark ~7.2:1
 - `--destructive-soft-fg` (light `#A23120` / dark `#F0A896`) — ~5.5:1 / ~7.0:1
 - `--destructive-aa: #A8392A` (same in both themes) — solid red bg with white text, 6.3:1
+- `--success-aa: #3B763E` (same in both themes) — solid green bg with white text, 5.46:1 (`--success` is only 4.13:1)
+- `--field-edge` (light `#79858F` / dark `#75818B`) — text-field and outline-button boundary, ≥3:1 on card, page and input-bg
 
 **Adaptive theme tokens (shadcn-style)** — these swap values between light and dark:
 - `--background` (stone-150 / stone-900), `--foreground` (stone-800 / stone-150)
@@ -359,6 +361,31 @@ Each entry contains:
 
 ### 2026-12-20
 
+- component: toggle-group
+  change: fixed
+  breaking: false
+  details: `ToggleGroupItem` uses `min-w-fit flex-1` instead of `min-w-0 flex-1 shrink-0`, so each item is at least as wide as its own label and text no longer overflows or touches the edge of the on fill (sm "Medium" was clipped). In a `w-fit` group items are content-width (they were equal-width); with `w-full` the spare width is still shared equally. Text-only items get button-like side padding (sm 10px, default 12px, lg 16px); icon-only and icon + text items keep Toggle's padding and size. Only the first and last items are rounded.
+  action: None. Text-only groups are a little wider and items are no longer forced to equal width; add `className="w-full"` to the group if equal stretching is wanted.
+- component: command, modal, dialog, sheet, alert-dialog
+  change: fixed
+  breaking: false
+  details: `Command` drops its own border and shadow inside any framing overlay (`PopoverContent`, `ModalContent`, `DialogContent`, `AlertDialogContent`, `SheetContent`) via a new `overlay-framed:` Tailwind custom variant in styles.css. As a direct child of `ModalContent` it also goes square to meet the modal's corners. `ModalContent`, `DialogContent` and `AlertDialogContent` clip a direct `[cmdk-root]` child (`has-[>[cmdk-root]]:overflow-hidden`). `DialogContent` and `SheetContent` now carry `data-slot="dialog-content"` / `data-slot="sheet-content"`. Standalone Command unchanged.
+  action: Remove local `border-0 shadow-none` / `rounded-none` overrides on a Command inside these overlays. In a `SheetContent`, pass `className="h-auto"` to Command so it does not stretch past the header.
+- component: button, split-button
+  change: added
+  breaking: false
+  details: New `success` variant: `bg-success-aa text-success-foreground` with the same solid tone as `default` / `destructive` (`--btn-base: var(--success-aa)`, same `@supports` fallback). White label 5.46:1 rest, 6.24:1 hover, 6.86:1 pressed, 6.34:1 on the darker bottom shade, identical in both themes. SplitButton `success` divider is `border-success-foreground/20`.
+  action: Use `variant="success"` for a positive confirm (approve, publish, mark complete) instead of a local green className.
+- component: foundations
+  change: added
+  breaking: false
+  details: New `--success-aa` token (#3B763E, both themes; `bg-success-aa`) for solid green surfaces with white text — 5.46:1 (the chroma `--success` #4F8A52 is 4.13:1, under AA). New `overlay-framed:` custom variant (matches inside popover/modal/dialog/alert-dialog/sheet content).
+  action: None.
+- component: button, split-button, pagination, alert-dialog
+  change: modified
+  breaking: false
+  details: The `outline` border uses `--field-edge` instead of `--border` (`border-field-edge`). Light #79858f: 3.77:1 on card, 3.14:1 on page, 3.38:1 on input-bg (its own fill). Dark #75818b: 3.17:1 on card, 4.56:1 on page, 4.02:1 on input-bg. Was 1.12–1.35:1 light and 1.44–2.08:1 dark. Applies wherever `buttonVariants({ variant: 'outline' })` is used: the active Pagination page, AlertDialogCancel, the `edit` / `cancel` / `export` / `import` / `duplicate` / `print` presets, the DatePicker / DateRangePicker / SelectPicker triggers and FilterBar's add button. SplitButton `outline` now matches Button's outline (`bg-input-bg`, `hover:bg-muted`; was `bg-background`, `hover:bg-accent`, `border-input`) and the `ghost` divider uses `--field-edge`.
+  action: None required. Outline buttons get a visibly darker edge in both themes. Remove local `border-*` overrides added to make outline buttons visible.
 - component: input, textarea, select, tag-input, date-picker, date-range-picker, select-picker, calendar, attachment-input, rich-text-editor
   change: fixed
   breaking: false

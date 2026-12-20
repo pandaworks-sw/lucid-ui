@@ -117,3 +117,13 @@ import { Bold, Italic, Underline } from "lucide-react"
   <ToggleGroupItem value="underline"><Underline /></ToggleGroupItem>
 </ToggleGroup>
 ```
+
+Item width: each item is at least as wide as its own label (`min-w-fit`), so text never overflows or touches the edge of the on fill at any size. In a `w-fit` group (the default) items are content-width; give the group `className="w-full"` and the spare width is shared equally between items. Text-only items get button-like side padding (`sm` 10px, `default` 12px, `lg` 16px); icon-only and icon + text items keep Toggle's padding. Only the first and last items are rounded.
+
+```tsx
+<ToggleGroup type="single" variant="outline" defaultValue="medium" aria-label="Priority">
+  <ToggleGroupItem value="low">Low</ToggleGroupItem>
+  <ToggleGroupItem value="medium">Medium</ToggleGroupItem>
+  <ToggleGroupItem value="critical">Critical</ToggleGroupItem>
+</ToggleGroup>
+```

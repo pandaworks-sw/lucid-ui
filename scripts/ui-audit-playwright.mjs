@@ -463,6 +463,174 @@ async function run() {
         assert(item.toned, `split-button ${index} is missing the derived tone`);
       }
     });
+    await check(`${theme}: success button label contrast and tone`, async () => {
+      const failures = [];
+      for (const route of ['button', 'split-button']) {
+        await page.goto(`${BASE_URL}/#/${route}`);
+        await page.locator('button[class*="bg-success-aa"]').first().waitFor();
+        await page.mouse.move(0, 0);
+        const items = await page.evaluate(() => {
+          const { rgba, ratio } = window.__contrast;
+          return [...document.querySelectorAll('button[class*="bg-success-aa"]:not(:disabled)')].map((element) => {
+            const style = getComputedStyle(element);
+            return {
+              text: ratio(rgba(style.color), rgba(style.backgroundColor)),
+              toned: style.backgroundImage.includes('gradient'),
+            };
+          });
+        });
+        if (items.length === 0) failures.push(`${route}: no success buttons`);
+        for (const [index, item] of items.entries()) {
+          if (item.text < 4.5) failures.push(`${route} ${index}: label ${item.text.toFixed(2)}`);
+          if (!item.toned) failures.push(`${route} ${index}: missing the derived tone`);
+        }
+      }
+      assert.deepEqual(failures, [], failures.join(', '));
+    });
+    // Outline Button / SplitButton edges (and the ghost SplitButton divider) sit on --field-edge:
+    // 3:1 against the card and page panels that hold them and against their own fill.
+    for (const contrast of ['no-preference', 'more']) {
+      await check(`${theme} contrast ${contrast}: outline button edges`, async () => {
+        await page.emulateMedia({ contrast });
+        const failures = [];
+        for (const [route, testId] of [
+          ['button', 'button-outline-surfaces'],
+          ['split-button', 'split-button-surfaces'],
+        ]) {
+          await page.goto(`${BASE_URL}/#/${route}`);
+          await page.locator(`[data-testid="${testId}"] [data-surface]`).first().waitFor();
+          await page.mouse.move(0, 0);
+          const values = await page.evaluate((id) => {
+            const { rgba, ratio } = window.__contrast;
+            const out = [];
+            for (const panel of document.querySelectorAll(`[data-testid="${id}"] [data-surface]`)) {
+              const surface = rgba(getComputedStyle(panel).backgroundColor);
+              for (const button of panel.querySelectorAll('button')) {
+                const style = getComputedStyle(button);
+                const fill = rgba(style.backgroundColor);
+                for (const side of ['Top', 'Left']) {
+                  if (Number.parseFloat(style[`border${side}Width`]) === 0) continue;
+                  const edge = rgba(style[`border${side}Color`]);
+                  const name = `${panel.dataset.surface} "${button.textContent.trim() || button.getAttribute('aria-label')}" ${side.toLowerCase()}`;
+                  out.push({ name, value: ratio(edge, surface) });
+                  if (fill.a === 1) out.push({ name: `${name} vs own fill`, value: ratio(edge, fill) });
+                }
+              }
+            }
+            return out;
+          }, testId);
+          if (values.length === 0) failures.push(`${route}: no outline edges found`);
+          for (const { name, value } of values) if (value < 3) failures.push(`${route} ${name}: ${value.toFixed(2)}`);
+        }
+        await page.goto(`${BASE_URL}/#/pagination`);
+        await page.locator('[aria-current="page"]').first().waitFor();
+        const active = await page.evaluate(() => {
+          const { rgba, surfaceOf, ratio } = window.__contrast;
+          return [...document.querySelectorAll('[aria-current="page"]')].map((element) =>
+            ratio(rgba(getComputedStyle(element).borderTopColor), surfaceOf(element))
+          );
+        });
+        for (const [index, value] of active.entries()) {
+          if (value < 3) failures.push(`pagination active ${index}: ${value.toFixed(2)}`);
+        }
+        await page.emulateMedia({ contrast: 'no-preference' });
+        assert.deepEqual(failures, [], `outline edges under 3:1: ${failures.join(', ')}`);
+      });
+    }
+    await check(`${theme}: toggle-group text labels fit their items`, async () => {
+      await page.goto(`${BASE_URL}/#/toggle-group`);
+      await page.locator('[data-testid="toggle-group-text-labels"] [data-slot="toggle-group-item"]').first().waitFor();
+      const groups = await page.evaluate(() =>
+        [...document.querySelectorAll('[data-slot="toggle-group"]')].map((group) => {
+          const items = [...group.querySelectorAll('[data-slot="toggle-group-item"]')];
+          return {
+            label: group.getAttribute('aria-label') ?? '',
+            items: items.map((item, index) => {
+              const box = item.getBoundingClientRect();
+              const style = getComputedStyle(item);
+              const range = document.createRange();
+              range.selectNodeContents(item);
+              const content = range.getBoundingClientRect();
+              return {
+                text: item.textContent.trim(),
+                iconOnly: item.textContent.trim() === '' && item.querySelector('svg') !== null,
+                overflow: item.scrollWidth - item.clientWidth,
+                insetLeft: content.left - box.left,
+                insetRight: box.right - content.right,
+                radiusLeft: Number.parseFloat(style.borderTopLeftRadius),
+                radiusRight: Number.parseFloat(style.borderTopRightRadius),
+                first: index === 0,
+                last: index === items.length - 1,
+              };
+            }),
+          };
+        })
+      );
+      const failures = [];
+      for (const group of groups) {
+        for (const item of group.items) {
+          const name = `${group.label} "${item.text}"`;
+          if (item.overflow > 0) failures.push(`${name} overflows by ${item.overflow}px`);
+          if (!item.iconOnly && (item.insetLeft < 4 || item.insetRight < 4)) {
+            failures.push(
+              `${name} label touches the edge (${item.insetLeft.toFixed(1)}/${item.insetRight.toFixed(1)})`
+            );
+          }
+          if (item.first && item.radiusLeft === 0) failures.push(`${name} lost its left corners`);
+          if (item.last && item.radiusRight === 0) failures.push(`${name} lost its right corners`);
+          if (!item.first && item.radiusLeft > 0) failures.push(`${name} has an inner left radius`);
+          if (!item.last && item.radiusRight > 0) failures.push(`${name} has an inner right radius`);
+        }
+      }
+      assert(groups.length >= 6, `expected the text-label groups, found ${groups.length} groups`);
+      assert.deepEqual(failures, [], failures.join(', '));
+    });
+    await check(`${theme}: command drops its frame inside overlays`, async () => {
+      await page.goto(`${BASE_URL}/#/command`);
+      const frame = (selector) =>
+        page.evaluate((sel) => {
+          const element = document.querySelector(sel);
+          if (!element) return null;
+          const style = getComputedStyle(element);
+          const box = element.getBoundingClientRect();
+          const host = element.closest('[role="dialog"], [data-slot="popover-content"]')?.getBoundingClientRect();
+          // Tailwind composes box-shadow from several layers; a frame-free Command leaves them all transparent.
+          const layers = style.boxShadow === 'none' ? [] : (style.boxShadow.match(/rgba?\([^)]*\)/g) ?? []);
+          const visibleShadow = layers.some((color) => {
+            const alpha = color.match(/[\d.]+/g).map(Number)[3];
+            return alpha === undefined || alpha > 0;
+          });
+          return {
+            border: Number.parseFloat(style.borderTopWidth),
+            shadow: visibleShadow,
+            inside:
+              !host ||
+              (box.left >= host.left - 0.5 && box.right <= host.right + 0.5 && box.bottom <= host.bottom + 0.5),
+          };
+        }, selector);
+      await page.locator('[cmdk-root]').first().waitFor();
+      const standalone = await frame('[cmdk-root]');
+      assert(standalone && standalone.border > 0, 'standalone Command lost its border');
+      assert(standalone.shadow, 'standalone Command lost its shadow');
+      const failures = [];
+      for (const [trigger, host] of [
+        ['Search in Modal', '[data-slot="modal-content"]'],
+        ['Search in Dialog', '[data-slot="dialog-content"]'],
+        ['Search in Sheet', '[data-slot="sheet-content"]'],
+        ['Search in Popover', '[data-slot="popover-content"]'],
+      ]) {
+        await page.getByRole('button', { name: trigger, exact: true }).click();
+        const selector = `${host} [cmdk-root]`;
+        await page.locator(selector).waitFor();
+        const inner = await frame(selector);
+        if (inner.border !== 0) failures.push(`${trigger}: border ${inner.border}px`);
+        if (inner.shadow) failures.push(`${trigger}: visible shadow`);
+        if (!inner.inside) failures.push(`${trigger}: Command spills outside the overlay`);
+        await page.keyboard.press('Escape');
+        await page.locator(selector).waitFor({ state: 'detached' });
+      }
+      assert.deepEqual(failures, [], failures.join(', '));
+    });
     // Pointer in the gap between two sidebar items must hover and activate the lower item.
     async function sidebarGap(selector, upper, lower) {
       const items = page.locator(selector);

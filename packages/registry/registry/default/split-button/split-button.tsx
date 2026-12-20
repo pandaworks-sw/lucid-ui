@@ -28,7 +28,10 @@ const splitButtonVariants = cva(
         // the AA red (white text 6.3:1) instead of `--destructive` (4.38:1).
         default: `bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 [--btn-base:var(--primary)] ${SOLID_TONE}`,
         destructive: `bg-destructive-aa text-destructive-foreground shadow-xs hover:shadow-sm [--btn-base:var(--destructive-aa)] ${SOLID_TONE}`,
-        outline: 'border border-input bg-background hover:bg-accent hover:text-accent-foreground',
+        success: `bg-success-aa text-success-foreground shadow-xs hover:shadow-sm [--btn-base:var(--success-aa)] ${SOLID_TONE}`,
+        // Matches Button's outline: --field-edge is ≥ 3:1 against the card, the
+        // page and the input-bg fill in both themes (--input was ~1.35:1).
+        outline: 'border border-field-edge bg-input-bg text-foreground shadow-xs hover:bg-muted hover:shadow-sm',
         secondary: 'bg-input-bg text-secondary-foreground hover:bg-input-bg/80',
         ghost: 'hover:text-brand',
       },
@@ -65,9 +68,11 @@ const triggerSizeClasses: Record<SplitButtonSize, string> = {
 const dividerClasses: Record<SplitButtonVariant, string> = {
   default: 'border-l border-primary-foreground/20',
   destructive: 'border-l border-destructive-foreground/20',
+  success: 'border-l border-success-foreground/20',
+  // The action's right edge is the outline divider (--field-edge).
   outline: 'border-l-0',
   secondary: 'border-l border-secondary-foreground/15',
-  ghost: 'border-l border-input',
+  ghost: 'border-l border-field-edge',
 };
 
 /* ─────────────────────────────────────────────

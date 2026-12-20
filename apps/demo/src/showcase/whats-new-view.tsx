@@ -13,6 +13,38 @@ interface WhatsNewEntry {
 const ENTRIES: WhatsNewEntry[] = [
   {
     date: '2026-12-20',
+    componentName: 'toggle-group',
+    title: 'ToggleGroup items fit their labels',
+    summary:
+      'Each item is at least as wide as its own label, so text no longer overflows or touches the edge of the on fill at any size. Items in a default group are content-width; a full-width group still shares the space equally. Icon-only items are unchanged.',
+    kind: 'fixed',
+  },
+  {
+    date: '2026-12-20',
+    componentName: 'command',
+    title: 'Command has a single frame inside Modal, Dialog and Sheet',
+    summary:
+      'Command drops its own border and shadow inside Modal, Dialog, AlertDialog and Sheet, as it already did inside Popover. Directly inside a Modal it also meets the modal corners. A standalone Command is unchanged.',
+    kind: 'fixed',
+  },
+  {
+    date: '2026-12-20',
+    componentName: 'button',
+    title: 'Button and SplitButton success variant',
+    summary:
+      'A solid green success variant for positive confirms such as Approve. It uses the new --success-aa token, so the white label is 5.46:1 at rest and 6.2–6.9:1 on hover and press in both themes, with the same tone as default and destructive.',
+    kind: 'added',
+  },
+  {
+    date: '2026-12-20',
+    componentName: 'button',
+    title: 'Outline buttons reach 3:1 on every surface',
+    summary:
+      'The outline Button and SplitButton border uses --field-edge: 3.14–3.77:1 in light and 3.17–4.56:1 in dark against card, page and its own fill (was 1.1–2.1:1). This includes the active Pagination page and outline action presets. Outline edges look darker in both themes.',
+    kind: 'changed',
+  },
+  {
+    date: '2026-12-20',
     componentName: 'input',
     title: 'Text-field borders reach 3:1 on every surface',
     summary:

@@ -222,6 +222,8 @@ Defined in [packages/registry/src/styles.css](packages/registry/src/styles.css),
 |---|---|
 | `--success-soft-fg`, `--info-soft-fg`, `--warning-soft-fg`, `--destructive-soft-fg` | Text on tinted (`bg-X/10`, `bg-X/15`) backgrounds. Light-mode values are darker than `--X`; dark-mode values are lighter. |
 | `--destructive-aa` | Solid red bg for controls with white text. Use INSTEAD of `--destructive` when the surface is a button/badge/banner with white-on-red text. |
+| `--success-aa` | Solid green bg for controls with white text (`#3b763e`, both themes, 5.46:1). Use INSTEAD of `--success` (`#4f8a52`, only 4.13:1 with white) for a solid green button or banner. Drives Button / SplitButton `success`. |
+| `--field-edge` | Boundary of text fields and outline buttons (`#79858f` light / `#75818b` dark): ≥3:1 on card, page and input-bg in both themes. Use for any interactive edge that must clear SC 1.4.11; `--border` / `--input` do not. |
 
 The chroma tokens (`--success`, `--info`, `--warning`, `--danger`, `--destructive`, `--border`) are intentionally untouched — they remain available for non-text fills (meter bars, dots, chart fills) where 4.5:1 doesn't apply.
 
@@ -246,7 +248,7 @@ Check before shipping a fill: if your fill token and the surface behind it land 
 
 1. Compute contrast for every `variant × theme` pair before opening a PR. Use Stark, Figma's plugin, the WebAIM checker, or a quick local sRGB → relative-luminance script.
 2. If the component has tinted-bg text, reach for the `--*-soft-fg` tokens first; only add new tokens if those don't fit.
-3. If the component has solid red + white text, use `--destructive-aa`, not `--destructive`.
+3. If the component has solid red + white text, use `--destructive-aa`, not `--destructive`. For solid green + white text, use `--success-aa`, not `--success`.
 4. Don't ship a variant that fails AA in either theme. If a brand color literally cannot pass, the right answer is to introduce a paired AA-safe foreground/background token, not to lower the bar.
 5. Document the contrast pass in the changelog entry (both `CHANGELOG.md` and `public/llms.txt`) — record measured ratios for any newly introduced color.
 

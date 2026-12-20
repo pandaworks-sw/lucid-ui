@@ -10,9 +10,11 @@ const Command = forwardRef<ElementRef<typeof CommandPrimitive>, ComponentPropsWi
       ref={ref}
       className={cn(
         // Concentric with its rounded-sm items (group p-1 + 1px border). Inside a
-        // PopoverContent the popover already draws the frame, so the Command drops
-        // its own border and shadow instead of doubling them.
-        'flex h-full w-full flex-col overflow-hidden rounded-menu border border-border/70 bg-popover text-popover-foreground shadow-md in-data-[slot=popover-content]:border-0 in-data-[slot=popover-content]:shadow-none',
+        // Popover, Modal, Dialog, AlertDialog or Sheet the overlay already draws
+        // the frame, so the Command drops its own border and shadow instead of
+        // doubling them. Straight inside ModalContent (no padding) it is flush with
+        // the modal edges, so it goes square and the modal clips it to its corners.
+        'flex h-full w-full flex-col overflow-hidden rounded-menu border border-border/70 bg-popover text-popover-foreground shadow-md overlay-framed:border-0 overlay-framed:shadow-none [[data-slot=modal-content]>&]:rounded-none',
         className
       )}
       {...props}
