@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## 2026-12-20
 
+### Added
+
+- Button, SplitButton: `success` variant for a positive confirm (approve, publish, mark complete). It fills with a new `--success-aa` token (`#3b763e`, same in both themes) and uses the same solid tone as `default` and `destructive`. White label: 5.46:1 at rest, 6.24:1 hover, 6.86:1 pressed, 6.34:1 on the darker bottom shade, in both themes. The chroma `--success` (`#4f8a52`) only reaches 4.13:1 with white, so it stays for dots, meters and charts.
+- `--success-aa` token (`bg-success-aa`), and an `overlay-framed:` Tailwind variant that matches inside Popover, Modal, Dialog, AlertDialog and Sheet content.
+- `DialogContent` and `SheetContent` carry `data-slot="dialog-content"` / `data-slot="sheet-content"`.
+
+### Changed
+
+- Button, SplitButton: the `outline` border uses `--field-edge`, the text-field edge token. Light `#79858f`: 3.77:1 on card, 3.14:1 on page, 3.38:1 on its own input-bg fill. Dark `#75818b`: 3.17:1 on card, 4.56:1 on page, 4.02:1 on its own fill. Was 1.12–1.35:1 light and 1.44–2.08:1 dark, under the WCAG 1.4.11 3:1 minimum. Everything built on the outline variant picks this up, including the active Pagination page, AlertDialogCancel and the `edit` / `cancel` / `export` / `import` / `duplicate` / `print` presets. Outline buttons look visibly darker-edged in both themes.
+- SplitButton: `outline` now matches Button's outline (input-bg fill, muted hover; was the page background with an accent hover). The `ghost` divider uses `--field-edge`.
+
+### Fixed
+
+- ToggleGroup: each item is at least as wide as its own label, so text no longer overflows or touches the edge of the on fill (the `sm` "Medium" label was clipped). Items in a default `w-fit` group are content-width instead of equal-width; a `w-full` group still shares the spare width equally. Text-only items get button-like side padding. Icon-only items and the rounded first/last corners are unchanged.
+- Command: drops its own border and shadow inside Modal, Dialog, AlertDialog and Sheet, as it already did inside Popover, so the overlay has a single frame. Directly inside a Modal it goes square to meet the modal's corners, and Modal / Dialog / AlertDialog clip it to their rounded corners. A standalone Command is unchanged.
+
+## 2026-12-20
+
 ### Fixed
 
 - Text fields: Input, Textarea, the Select trigger, TagInput, AttachmentInput, RichTextEditor, the DatePicker / DateRangePicker / SelectPicker triggers and Calendar's month/year dropdown draw their border with a new `--field-edge` token (`border-field-edge`) instead of `--input`. Light `#79858f`: 3.77:1 on a white card, 3.14:1 on the stone-150 page, 3.38:1 on the stone-100 input fill. Dark `#75818b`: 3.17:1 on the stone-700 card, 4.56:1 on the stone-900 page, 4.02:1 on the stone-800 input fill. Previously 1.21–1.35:1 light and 1.44–2.08:1 dark, below the WCAG 1.4.11 3:1 minimum. These are the lightest values that clear 3:1 on every surface. Under `prefers-contrast: more` the edge moves to stone-500 light / stone-400 dark. The focus ring is unchanged. `--input` keeps its value because it still fills the Switch track and the dark Checkbox. Text-field borders look visibly darker in both themes.

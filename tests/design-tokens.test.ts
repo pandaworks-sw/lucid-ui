@@ -57,7 +57,14 @@ for (const theme of ['light', 'dark'] as const) {
       it(`keeps unchecked control edges visible on ${surface}`, () => {
         expect(contrast(color('--control-edge'), color(surface))).toBeGreaterThanOrEqual(3);
       });
+      it(`keeps field and outline button edges visible on ${surface}`, () => {
+        expect(contrast(color('--field-edge'), color(surface))).toBeGreaterThanOrEqual(3);
+      });
     }
+    it('keeps the white label readable on solid destructive and success fills', () => {
+      expect(contrast(color('--destructive-foreground'), color('--destructive-aa'))).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(color('--success-foreground'), color('--success-aa'))).toBeGreaterThanOrEqual(4.5);
+    });
   });
 
   describe(`${theme} prefers-contrast: more`, () => {
@@ -70,7 +77,7 @@ for (const theme of ['light', 'dark'] as const) {
       expect(color('--track')).toBe(palette(theme)('--track'));
     });
     for (const surface of ['--card', '--background', '--input-bg']) {
-      for (const edge of ['--border', '--input', '--card-border', '--sidebar-border']) {
+      for (const edge of ['--border', '--input', '--card-border', '--sidebar-border', '--field-edge']) {
         it(`raises ${edge} to 3:1 against ${surface}`, () => {
           expect(contrast(color(edge), color(surface))).toBeGreaterThanOrEqual(3);
         });

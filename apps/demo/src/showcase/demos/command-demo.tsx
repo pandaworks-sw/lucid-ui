@@ -8,7 +8,44 @@ import {
   CommandList,
   CommandSeparator,
 } from '@/components/ui/command';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Modal, ModalContent, ModalHeader, ModalTrigger } from '@/components/ui/modal';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Calculator, Calendar, CreditCard, Settings, User, Search, FileText, Mail } from 'lucide-react';
+
+function PaletteBody({ placeholder = 'Search people or pages...' }: { placeholder?: string }) {
+  return (
+    <>
+      <CommandInput placeholder={placeholder} />
+      <CommandList>
+        <CommandEmpty>No results found.</CommandEmpty>
+        <CommandGroup heading="People">
+          <CommandItem>
+            <User />
+            <span>Aisha Rahman</span>
+          </CommandItem>
+          <CommandItem>
+            <User />
+            <span>Daniel Tan</span>
+          </CommandItem>
+        </CommandGroup>
+        <CommandSeparator />
+        <CommandGroup heading="Pages">
+          <CommandItem>
+            <FileText />
+            <span>Performance Reviews</span>
+          </CommandItem>
+          <CommandItem>
+            <Settings />
+            <span>Settings</span>
+          </CommandItem>
+        </CommandGroup>
+      </CommandList>
+    </>
+  );
+}
 
 export default function CommandDemo() {
   return (
@@ -77,6 +114,79 @@ export default function CommandDemo() {
             </CommandGroup>
           </CommandList>
         </Command>
+      </DemoSection>
+
+      <DemoSection
+        title="Inside overlays"
+        code={`// The overlay draws the frame, so Command drops its own border and shadow
+// inside Popover, Modal, Dialog, AlertDialog and Sheet. Placed straight in the
+// content (no padding), the overlay clips it to its own corners.
+<Modal>
+  <ModalTrigger asChild><Button variant="outline">Search in Modal</Button></ModalTrigger>
+  <ModalContent size="sm">
+    <ModalHeader title="Jump to" />
+    <Command>...</Command>
+  </ModalContent>
+</Modal>
+
+<DialogContent className="p-0" showCloseButton={false}>
+  <DialogTitle className="sr-only">Command palette</DialogTitle>
+  <Command>...</Command>
+</DialogContent>
+
+<PopoverContent className="w-72 p-0">
+  <Command>...</Command>
+</PopoverContent>
+
+// A standalone Command (no overlay around it) keeps its own frame.`}
+      >
+        <div className="flex flex-wrap gap-3" data-testid="command-overlays">
+          <Modal>
+            <ModalTrigger asChild>
+              <Button variant="outline">Search in Modal</Button>
+            </ModalTrigger>
+            <ModalContent size="sm">
+              <ModalHeader title="Jump to" />
+              <Command>
+                <PaletteBody />
+              </Command>
+            </ModalContent>
+          </Modal>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="outline">Search in Dialog</Button>
+            </DialogTrigger>
+            <DialogContent className="p-0" showCloseButton={false} aria-describedby={undefined}>
+              <DialogTitle className="sr-only">Command palette</DialogTitle>
+              <Command>
+                <PaletteBody />
+              </Command>
+            </DialogContent>
+          </Dialog>
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outline">Search in Sheet</Button>
+            </SheetTrigger>
+            <SheetContent aria-describedby={undefined}>
+              <SheetHeader>
+                <SheetTitle>Jump to</SheetTitle>
+              </SheetHeader>
+              <Command className="mt-4 h-auto">
+                <PaletteBody />
+              </Command>
+            </SheetContent>
+          </Sheet>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline">Search in Popover</Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-72 p-0" align="start">
+              <Command>
+                <PaletteBody placeholder="Search..." />
+              </Command>
+            </PopoverContent>
+          </Popover>
+        </div>
       </DemoSection>
     </>
   );

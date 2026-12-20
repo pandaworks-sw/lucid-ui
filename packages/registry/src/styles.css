@@ -24,6 +24,17 @@
   }
 }
 
+/* `overlay-framed:` applies inside a lucid overlay surface that already draws
+   its own border and shadow (Popover, Modal, Dialog, AlertDialog, Sheet).
+   Command uses it to drop its frame there instead of doubling it. */
+@custom-variant overlay-framed (&:where(
+    [data-slot="popover-content"] *,
+    [data-slot="modal-content"] *,
+    [data-slot="dialog-content"] *,
+    [data-slot="alert-dialog-content"] *,
+    [data-slot="sheet-content"] *
+  ));
+
 @layer base {
   *,
   ::after,
@@ -159,6 +170,10 @@
     /* WCAG AA solid red for destructive bg-+-white-text controls (badge, button).
        White-on-#a8392a clears 4.5:1; #c8543f does not (4.38:1). */
     --destructive-aa: #a8392a;
+    /* WCAG AA solid green for success bg-+-white-text controls (Button and
+       SplitButton `success`). White-on-#3b763e is 5.46:1; the chroma
+       `--success` (#4f8a52) is 4.13:1, under AA. */
+    --success-aa: #3b763e;
 
     /* shadcn semantic tokens — light mode */
     --background: var(--stone-150);
@@ -284,6 +299,8 @@
     --destructive-soft-fg: #f0a896;
     /* `#a8392a` clears white-text 4.5:1 in dark mode too (6.3:1). */
     --destructive-aa: #a8392a;
+    /* Same green in dark mode: white label 5.46:1. */
+    --success-aa: #3b763e;
   }
 
   /* High-contrast preference (WCAG SC 1.4.11 / 1.4.3 headroom). Users who ask
@@ -393,6 +410,7 @@
     --color-warning-soft-fg: var(--warning-soft-fg);
     --color-destructive-soft-fg: var(--destructive-soft-fg);
     --color-destructive-aa: var(--destructive-aa);
+    --color-success-aa: var(--success-aa);
 
     --font-sans: var(--font-sans);
     --font-display: var(--font-display);

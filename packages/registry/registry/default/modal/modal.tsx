@@ -41,7 +41,8 @@ const ModalContent = forwardRef<ElementRef<typeof DialogPrimitive.Content>, Moda
         className={cn(
           'fixed left-[50%] top-[50%] z-50 w-full translate-x-[-50%] translate-y-[-50%] border border-border bg-background shadow-md duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-bottom-8 data-[state=closed]:slide-out-to-bottom-8 sm:rounded-lg',
           modalSizeClass[size],
-          'flex flex-col max-h-[85vh] p-0',
+          // A flush Command (or any cmdk root) is clipped to the modal corners.
+          'flex flex-col max-h-[85vh] p-0 has-[>[cmdk-root]]:overflow-hidden',
           className
         )}
         {...props}

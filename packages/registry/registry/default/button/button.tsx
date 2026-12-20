@@ -47,7 +47,12 @@ const buttonVariants = cva(
       variant: {
         default: `bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 [--btn-base:var(--primary)] ${SOLID_TONE}`,
         destructive: `bg-destructive-aa text-destructive-foreground shadow-xs hover:shadow-sm [--btn-base:var(--destructive-aa)] ${SOLID_TONE}`,
-        outline: 'border border-border bg-input-bg text-foreground shadow-xs hover:bg-muted hover:shadow-sm',
+        // Solid confirm green. --success-aa, not the chroma --success (white
+        // label 4.13:1): white is 5.46:1 at rest and only rises on hover/press.
+        success: `bg-success-aa text-success-foreground shadow-xs hover:shadow-sm [--btn-base:var(--success-aa)] ${SOLID_TONE}`,
+        // --field-edge clears WCAG 1.4.11's 3:1 against the card, the page and
+        // the button's own input-bg fill in both themes (--border was ~1.35:1).
+        outline: 'border border-field-edge bg-input-bg text-foreground shadow-xs hover:bg-muted hover:shadow-sm',
         secondary: 'bg-secondary text-secondary-foreground shadow-xs hover:shadow-sm',
         ghost:
           'hover:text-brand-text hover:scale-105 active:scale-95 active:translate-y-0 active:transition-transform active:duration-100',

@@ -2,7 +2,7 @@
 
 A button with action presets, icon support, auto-tooltips, and loading state. Replaces the old `ActionButton` component.
 
-Variants: `default`, `secondary`, `outline`, `destructive`, `ghost`, `link`
+Variants: `default`, `secondary`, `outline`, `destructive`, `success`, `ghost`, `link`
 Sizes: `default`, `sm`, `lg`, `icon`, `icon-sm`, `icon-lg`
 
 Props:
@@ -63,6 +63,9 @@ import { Button } from "@/components/ui/button"
 
 // Plain usage (no preset)
 <Button variant="outline" size="sm">Cancel</Button>
+
+// Positive confirm (approve, publish, mark done)
+<Button variant="success" icon={Check}>Approve</Button>
 ```
 
 Sizing guidance (SaaS consistency)
@@ -106,7 +109,7 @@ Dependencies: tooltip
 
 ## One-colour solid states
 
-The `default` and `destructive` variants derive every state from one base colour (`--primary` and `--destructive-aa`) with CSS relative colour, `oklch(from var(--btn-base) …)`:
+The `default`, `destructive` and `success` variants derive every state from one base colour (`--primary`, `--destructive-aa` and `--success-aa`) with CSS relative colour, `oklch(from var(--btn-base) …)`:
 
 - **Rest:** the bottom half is slightly darker, with a 1px lighter line on top and a half-pixel darker edge at the bottom.
 - **Hover:** the fill moves a little away from the label colour. Dark fills get darker; light fills (dark-mode `default`) get lighter.
@@ -120,10 +123,28 @@ Label contrast never drops below rest:
 |---|---|---|
 | `default` | 15.2 / 16.6 / 16.6 | 11.9 / 11.9 / 11.9 (darkest pixel) |
 | `destructive` | 6.4 / 7.4 / 7.4 | 6.4 / 7.4 / 7.4 |
+| `success` | 5.46 / 6.24 / 6.86 | 5.46 / 6.24 / 6.86 |
 
-`outline`, `secondary`, `ghost` and `link` are unchanged: they are neutral surface buttons and keep their own hover fills. Disabled stays at 40% opacity (inactive controls are exempt from WCAG 1.4.3).
+`outline`, `secondary`, `ghost` and `link` are neutral surface buttons and keep their own hover fills. Disabled stays at 40% opacity (inactive controls are exempt from WCAG 1.4.3).
 
 To give a custom solid button the same states, set `--btn-base` and add the `btn-tone` utility plus the `relative-color:*` classes used by the `default` variant.
+
+## Success variant
+
+`success` is the solid green action for a positive confirm: approve, publish, mark complete. Use it sparingly — one per view, next to a neutral `outline` cancel. Do not use it for ordinary saves (`default`) or for status display (use `Badge`).
+
+It fills with `--success-aa` (`#3b763e`, the same in both themes). The chroma `--success` (`#4f8a52`) only reaches 4.13:1 with a white label, so it stays for dots, meters and chart fills.
+
+## Outline edge
+
+The `outline` border uses `--field-edge`, the same token as text-field borders, so the boundary clears WCAG 1.4.11 (3:1) on every surface a button sits on:
+
+| Theme | vs card | vs page | vs input-bg (own fill) |
+|---|---|---|---|
+| Light (`#79858f`) | 3.77 | 3.14 | 3.38 |
+| Dark (`#75818b`) | 3.17 | 4.56 | 4.02 |
+
+Everything built on `buttonVariants({ variant: 'outline' })` picks this up, including the active `Pagination` page, the `AlertDialogCancel` button, the `DatePicker` / `DateRangePicker` / `SelectPicker` triggers (now the same edge as text fields) and the `edit`, `cancel`, `export`, `import`, `duplicate` and `print` presets. `Calendar` nav buttons default to `ghost` and are unaffected unless `buttonVariant="outline"` is passed.
 
 ## Accessible names
 

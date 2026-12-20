@@ -14,6 +14,7 @@ export default function ButtonDemo() {
 <Button variant="secondary">Secondary</Button>
 <Button variant="outline">Outline</Button>
 <Button variant="destructive">Destructive</Button>
+<Button variant="success">Success</Button>
 <Button variant="ghost">Ghost</Button>
 <Button variant="link">Link</Button>`}
       >
@@ -22,6 +23,7 @@ export default function ButtonDemo() {
           <Button variant="secondary">Secondary</Button>
           <Button variant="outline">Outline</Button>
           <Button variant="destructive">Destructive</Button>
+          <Button variant="success">Success</Button>
           <Button variant="ghost">Ghost</Button>
           <Button variant="link">Link</Button>
         </div>
@@ -29,29 +31,63 @@ export default function ButtonDemo() {
 
       <DemoSection
         title="One-colour states"
-        code={`{/* No extra props: default and destructive derive every shade from one
-   base token (--primary / --destructive-aa) with relative colour syntax.
+        code={`{/* No extra props: default, destructive and success derive every shade
+   from one base token (--primary / --destructive-aa / --success-aa) with
+   relative colour syntax.
    Hover and pressed move the base away from the label colour, so text
    contrast only rises. Pressed flips the bottom-half shade to the top and
    moves the dark edge line to the top. Browsers without relative colour
    (pre-Sep 2024) keep the previous flat look. */}
 <Button>Save changes</Button>
-<Button variant="destructive">Delete project</Button>`}
+<Button variant="destructive">Delete project</Button>
+<Button variant="success">Approve leave</Button>`}
       >
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">
             Hover and press these. Every shade, the 1px top highlight, the half-pixel bottom edge and the pressed state
             come from one base colour per variant. Label contrast in every state: default ≥ 11.9:1, destructive ≥ 6.4:1,
-            light and dark.
+            success ≥ 5.46:1, light and dark.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <Button>Save changes</Button>
             <Button variant="destructive">Delete project</Button>
+            <Button variant="success">Approve leave</Button>
             <Button size="sm">Small</Button>
             <Button variant="destructive" size="sm">
               Remove
             </Button>
+            <Button variant="success" size="sm">
+              Approve
+            </Button>
           </div>
+        </div>
+      </DemoSection>
+
+      <DemoSection
+        title="Outline on every surface"
+        code={`{/* The outline edge uses --field-edge, the same boundary as text fields,
+   so it clears WCAG 1.4.11's 3:1 on the card, the page and its own fill. */}
+<Button variant="outline">Cancel</Button>
+<Button action="export" />
+<Button variant="outline" size="icon" icon={Pencil} tooltip="Edit" />`}
+      >
+        <div className="grid gap-3 sm:grid-cols-2" data-testid="button-outline-surfaces">
+          {[
+            ['bg-card', 'Card'],
+            ['bg-background', 'Page'],
+          ].map(([surface, label]) => (
+            <div key={surface} className={`rounded-lg border p-4 ${surface}`} data-surface={label.toLowerCase()}>
+              <p className="mb-3 text-xs text-muted-foreground">On the {label.toLowerCase()}</p>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button variant="outline">Cancel</Button>
+                <Button action="export" />
+                <Button variant="outline" size="sm">
+                  Filter
+                </Button>
+                <Button variant="outline" size="icon" icon={Pencil} tooltip={`Edit on ${label.toLowerCase()}`} />
+              </div>
+            </div>
+          ))}
         </div>
       </DemoSection>
 
@@ -224,6 +260,10 @@ export default function ButtonDemo() {
             <strong>destructive</strong> — only for irreversible actions (Delete). Pair it with an Alert Dialog to
             confirm.
           </li>
+          <li>
+            <strong>success</strong> — a positive confirm where green adds meaning (Approve, Mark as paid, Publish). Use
+            it instead of <strong>default</strong>, not next to it as a second primary.
+          </li>
         </ul>
         <p>
           Prefer the <strong>action presets</strong> over hand-picking icon + variant + label, so the same action looks
@@ -258,7 +298,13 @@ export default function ButtonDemo() {
           <li>
             <strong>Solid states never lower label contrast.</strong> Hover and pressed on default and destructive shift
             the base colour away from the label colour (measured: default 15.2 → 16.6:1 light, ≥ 11.9:1 dark;
-            destructive 6.4 → 7.4:1 both themes).
+            destructive 6.4 → 7.4:1 both themes; success 5.46 → 6.9:1 both themes on{' '}
+            <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">--success-aa</code>).
+          </li>
+          <li>
+            <strong>Outline edges clear 3:1.</strong> The outline border uses{' '}
+            <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">--field-edge</code>: light 3.77:1 on the
+            card, 3.14:1 on the page, 3.38:1 on its own fill; dark 3.17 / 4.56 / 4.02:1.
           </li>
           <li>
             <strong>loading</strong> and <strong>disabled</strong> both set the native{' '}

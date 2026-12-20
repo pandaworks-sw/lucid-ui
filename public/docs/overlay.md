@@ -105,4 +105,19 @@ import {
 </Command>
 ```
 
-`Command` ships its own `rounded-menu` corner, border and shadow when standalone — no `rounded-lg border shadow-md` className needed. Inside a `PopoverContent` the border and shadow are dropped (the popover provides them).
+`Command` ships its own `rounded-menu` corner, border and shadow when standalone — no `rounded-lg border shadow-md` className needed. Inside any overlay that already draws a frame — `PopoverContent`, `ModalContent`, `DialogContent`, `AlertDialogContent`, `SheetContent` — the border and shadow are dropped, so the panel has a single edge. This comes from the `overlay-framed:` Tailwind variant in `styles.css`.
+
+As a direct child of `ModalContent` (which has no padding) `Command` also goes square so it meets the modal's own corners, and `ModalContent` / `DialogContent` / `AlertDialogContent` clip a direct `Command` child to their rounded corners. Inside a `SheetContent` (a block, not a flex column) pass `className="h-auto"` so the palette doesn't stretch past the sheet header.
+
+```tsx
+<Modal>
+  <ModalTrigger asChild><Button variant="outline">Search</Button></ModalTrigger>
+  <ModalContent size="sm">
+    <ModalHeader title="Jump to" />
+    <Command>
+      <CommandInput placeholder="Search people or pages..." />
+      <CommandList>{/* groups */}</CommandList>
+    </Command>
+  </ModalContent>
+</Modal>
+```

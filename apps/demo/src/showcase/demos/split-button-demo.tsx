@@ -118,6 +118,16 @@ import {
             </SplitButtonMenu>
           </SplitButton>
 
+          <SplitButton variant="success">
+            <SplitButtonAction>
+              <CheckCircle2 /> Approve
+            </SplitButtonAction>
+            <SplitButtonMenu>
+              <SplitButtonMenuItem>Approve and notify</SplitButtonMenuItem>
+              <SplitButtonMenuItem>Approve all</SplitButtonMenuItem>
+            </SplitButtonMenu>
+          </SplitButton>
+
           <SplitButton variant="ghost">
             <SplitButtonAction>Ghost</SplitButtonAction>
             <SplitButtonMenu>
@@ -278,20 +288,60 @@ import {
       </DemoSection>
 
       <DemoSection
-        title="Solid tone"
-        code={`// default and destructive share Button's solid tone.
-// destructive fills with --destructive-aa: white label 6.4:1.
-<SplitButton variant="destructive">
-  <SplitButtonAction>Delete</SplitButtonAction>
+        title="Outline and ghost on every surface"
+        code={`// The outline edge and the ghost divider use --field-edge (≥ 3:1 on card,
+// page and input-bg). The outline fill matches Button's outline.
+<SplitButton variant="outline">
+  <SplitButtonAction>Export</SplitButtonAction>
   <SplitButtonMenu>
-    <SplitButtonMenuItem>Delete all</SplitButtonMenuItem>
+    <SplitButtonMenuItem>Export as PDF</SplitButtonMenuItem>
+  </SplitButtonMenu>
+</SplitButton>`}
+      >
+        <div className="grid gap-3 sm:grid-cols-2" data-testid="split-button-surfaces">
+          {[
+            ['bg-card', 'Card'],
+            ['bg-background', 'Page'],
+          ].map(([surface, label]) => (
+            <div key={surface} className={`rounded-lg border p-4 ${surface}`} data-surface={label.toLowerCase()}>
+              <p className="mb-3 text-xs text-muted-foreground">On the {label.toLowerCase()}</p>
+              <div className="flex flex-wrap items-center gap-4">
+                <SplitButton variant="outline">
+                  <SplitButtonAction>Export</SplitButtonAction>
+                  <SplitButtonMenu>
+                    <SplitButtonMenuItem>Export as PDF</SplitButtonMenuItem>
+                  </SplitButtonMenu>
+                </SplitButton>
+                <SplitButton variant="ghost">
+                  <SplitButtonAction>More</SplitButtonAction>
+                  <SplitButtonMenu>
+                    <SplitButtonMenuItem>Option A</SplitButtonMenuItem>
+                  </SplitButtonMenu>
+                </SplitButton>
+                <Button variant="outline">Button outline</Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </DemoSection>
+
+      <DemoSection
+        title="Solid tone"
+        code={`// default, destructive and success share Button's solid tone.
+// destructive fills with --destructive-aa: white label 6.4:1.
+// success fills with --success-aa: white label 5.46:1.
+<SplitButton variant="success">
+  <SplitButtonAction>Approve</SplitButtonAction>
+  <SplitButtonMenu>
+    <SplitButtonMenuItem>Approve all</SplitButtonMenuItem>
   </SplitButtonMenu>
 </SplitButton>`}
       >
         <p className="mb-4 text-sm text-muted-foreground">
-          The <code className="text-xs">default</code> and <code className="text-xs">destructive</code> variants match
-          Button: one base colour drives rest, hover and pressed. Destructive uses{' '}
-          <code className="text-xs">--destructive-aa</code>, so the white label is 6.4:1 in both themes.
+          The <code className="text-xs">default</code>, <code className="text-xs">destructive</code> and{' '}
+          <code className="text-xs">success</code> variants match Button: one base colour drives rest, hover and
+          pressed. Destructive uses <code className="text-xs">--destructive-aa</code> (white label 6.4:1) and success
+          uses <code className="text-xs">--success-aa</code> (white label 5.46:1), in both themes.
         </p>
         <div className="flex flex-wrap items-center gap-4">
           <Button>Button</Button>
@@ -306,6 +356,13 @@ import {
             <SplitButtonAction>Split button</SplitButtonAction>
             <SplitButtonMenu>
               <SplitButtonMenuItem>Delete all</SplitButtonMenuItem>
+            </SplitButtonMenu>
+          </SplitButton>
+          <Button variant="success">Button</Button>
+          <SplitButton variant="success">
+            <SplitButtonAction>Split button</SplitButtonAction>
+            <SplitButtonMenu>
+              <SplitButtonMenuItem>Approve all</SplitButtonMenuItem>
             </SplitButtonMenu>
           </SplitButton>
         </div>
