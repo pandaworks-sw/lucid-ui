@@ -167,6 +167,10 @@ Rules of thumb:
 
 - Style: default
 - Tailwind: v4 (OKLCH color space)
+- CSS variables in classes: write `w-(--sidebar-width)` or `w-[var(--sidebar-width)]`, never the v3 shorthand `w-[--sidebar-width]`. This holds behind any variant (`hover:bg-(--brand)`) and with a type hint (`bg-(color:--brand)`).
+  - v4 no longer adds `var()` inside `[...]`: the v3 form compiles to `width: --sidebar-width`, which the browser drops. The build gives no error or warning.
+  - Find leftovers (no output means clean): `git grep -nE -e '-\[([a-z-]+:)?--' -- packages/registry apps/demo`
+  - Exception: `transition-[--x]` is valid, because `transition-property` takes the variable's name.
 - CSS variables: enabled
 - Base color: zinc
 - Icons: Lucide
